@@ -265,7 +265,6 @@ function SiteFooter() {
             </ul>
           </div>
         </div>
-        <p aria-hidden="true" className="footer-wordmark">{site.name}</p>
         <div className="footer-bottom">
           <span>© {new Date().getFullYear()} {site.name}</span>
           <span className="footer-bottom__note">{site.donationNote}</span>

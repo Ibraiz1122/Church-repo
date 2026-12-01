@@ -1300,3 +1300,18 @@
 }
 
 .contact-map__frame { display: block; width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--brass); border-radius: 1.25rem; filter: sepia(0.25) saturate(0.85); }
+
+/* Review pass: calmer, less template-like details */
+.home-hero__pill { padding: 0; border: 0; border-radius: 0; background: none; color: var(--oxblood); letter-spacing: 0.14em; }
+.site-footer { margin: 5rem 0 0; padding: 4rem 1.5rem 1.5rem; border-radius: 0; }
+.footer-welcome { margin-bottom: 3rem; padding: 0 0 2.5rem; border: 0; border-bottom: 1px solid color-mix(in oklch, var(--brass) 35%, transparent); border-radius: 0; background: none; }
+.footer-welcome__cta { border-radius: 0.25rem; }
+.footer-welcome__cta:hover, .footer-socials a:hover, .footer-top-button:hover { transform: none; box-shadow: none; }
+.footer-grid { gap: 2.5rem; }
+.footer-grid > div { padding: 0; border: 0; border-radius: 0; background: none; }
+.footer-services li { padding: 0; border: 0; border-radius: 0; background: none; }
+.footer-bottom { margin-top: 3rem; }
+@media (max-width: 640px) {
+  .site-footer { margin: 3rem 0 0; padding: 3rem 1.25rem 1.25rem; }
+  .footer-welcome { flex-direction: column; align-items: flex-start; }
+}

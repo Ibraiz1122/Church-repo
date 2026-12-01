@@ -43,7 +43,7 @@ function HomePage() {
     <ChurchLayout>
       <section className="home-hero">
         <div className="home-hero__inner">
-          <p className="home-hero__pill"><span aria-hidden="true">✦</span> {homeContent.eyebrow}</p>
+          <p className="home-hero__pill">{homeContent.eyebrow}</p>
           <h1>
             There is room <em>for you</em> here.
           </h1>
@@ -56,11 +56,6 @@ function HomePage() {
               <Link to="/give">Give with a willing heart</Link>
             </Button>
           </div>
-          <dl className="home-hero__stats">
-            <div><dt>Weekly gatherings</dt><dd>{serviceTimes.length}</dd></div>
-            <div><dt>Ways to serve</dt><dd>{ministries.length}</dd></div>
-            <div><dt>Everyone</dt><dd>Welcome</dd></div>
-          </dl>
         </div>
 
         <div className="home-hero__frame">
@@ -100,9 +95,8 @@ function HomePage() {
             <p>No dress code, no pressure. Here is how a morning with us usually goes.</p>
           </div>
           <ol className="first-visit__steps">
-            {firstVisitSteps.map((step, index) => (
+            {firstVisitSteps.map((step) => (
               <li key={step.title}>
-                <span className="first-visit__number">0{index + 1}</span>
                 <step.icon aria-hidden="true" className="first-visit__icon" />
                 <h3>{step.title}</h3>
                 <p>{step.text}</p>
