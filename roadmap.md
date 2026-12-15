@@ -7,5 +7,6 @@
 - [x] Add page metadata and key giving tests.
 - [x] Update the footer and contact page to use an Austin, United States sample location.
 - [x] Check the site on a phone-sized screen and with a keyboard reader.
-- [ ] Leader portraits on About: waiting on real photos from the church. (Contact map is now a live map.)
+- [x] Leader portraits on About (stock photos for the mockup).
+- [x] Replace demo wording on Give and Contact with real-sounding copy.
 - [x] Switch giving amounts to US dollars.

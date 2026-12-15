@@ -1,9 +1,20 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useCallback, useEffect, useRef, useState, type ReactNode } from "react";
 import { Link, useLocation } from "@tanstack/react-router";
-import { ArrowUp, ArrowUpRight, Clock, Facebook, Instagram, Mail, MapPin, Menu, Phone, X } from "lucide-react";
+import { Facebook, Heart, Instagram, Menu, X } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { serviceTimes, site, contactContent } from "@/data/site";
+import { useReveal } from "@/hooks/use-reveal";
+
+/**
+ * Current path without a trailing slash. Static hosting serves pages as /about/ (a folder with
+ * index.html) while routes are written as /about; comparing the raw path made the first render
+ * differ from the pre-rendered HTML (React hydration error #418 on /donate/).
+ */
+function usePathname() {
+  const { pathname } = useLocation();
+  return pathname.length > 1 ? pathname.replace(/\/+$/, "") : pathname;
+}
 
 type ImageRatio = "4:3" | "3:2" | "16:9" | "1:1" | "3:4" | "2:3";
 
@@ -59,7 +70,11 @@ export function CrossMark() {
 
 function ChurchLogo({ compact = false }: { compact?: boolean }) {
   return (
-    <Link aria-label={`${site.name} home`} className={`church-logo${compact ? " church-logo--compact" : ""}`} to="/">
+    <Link
+      aria-label={`${site.name} home`}
+      className={`church-logo${compact ? " church-logo--compact" : ""}`}
+      to="/"
+    >
       <CrossMark />
       <span>{site.name}</span>
     </Link>
@@ -67,7 +82,7 @@ function ChurchLogo({ compact = false }: { compact?: boolean }) {
 }
 
 function NavItems({ onNavigate }: { onNavigate?: () => void }) {
-  const { pathname } = useLocation();
+  const pathname = usePathname();
   return (
     <>
       {site.navLinks.map((item) => (
@@ -86,14 +101,17 @@ function NavItems({ onNavigate }: { onNavigate?: () => void }) {
 }
 
 export function SiteHeader() {
-  const { pathname } = useLocation();
+  const pathname = usePathname();
   const [compact, setCompact] = useState(false);
   const [menuOpen, setMenuOpen] = useState(false);
   const menuRef = useRef<HTMLElement>(null);
   const menuButtonRef = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
-    const updateScrollState = () => setCompact(window.scrollY > 80);
+    // Two thresholds (shrink past 80px, grow back above 40px) so small scrolls near the
+    // edge do not flip the header back and forth.
+    const updateScrollState = () =>
+      setCompact((isCompact) => (isCompact ? window.scrollY > 40 : window.scrollY > 80));
     updateScrollState();
     window.addEventListener("scroll", updateScrollState, { passive: true });
     return () => window.removeEventListener("scroll", updateScrollState);
@@ -163,13 +181,19 @@ export function SiteHeader() {
             </Link>
           ))}
           <Button asChild className="site-button site-button--give" variant="default">
-            <Link to="/give">Give</Link>
+            <Link to="/donate">
+              <Heart aria-hidden="true" className="site-button__heart" />
+              Donate
+            </Link>
           </Button>
         </nav>
 
         <div className="mobile-header-actions">
           <Button asChild className="site-button site-button--give" variant="default">
-            <Link to="/give">Give</Link>
+            <Link to="/donate">
+              <Heart aria-hidden="true" className="site-button__heart" />
+              Donate
+            </Link>
           </Button>
           <Button
             aria-expanded={menuOpen}
@@ -194,90 +218,108 @@ export function SiteHeader() {
   );
 }
 
-function GiveInvitation() {
+/** A tall, thin cross drawn in brass hairlines. */
+function FooterCross({ className }: { className?: string }) {
   return (
-    <section aria-labelledby="give-invitation-title" className="give-invitation">
-      <p className="give-invitation__scripture">“{site.scriptureLine}”</p>
-      <p className="give-invitation__citation">{site.scriptureCitation}</p>
-      <h2 className="give-invitation__title" id="give-invitation-title">A little generosity goes a long way.</h2>
-      <p className="give-invitation__copy">Your kindness helps make this a place of welcome and care.</p>
-      <Button asChild className="site-button site-button--primary">
-        <Link to="/give">Give now <ArrowUpRight aria-hidden="true" /></Link>
-      </Button>
-    </section>
+    <svg aria-hidden="true" className={className} fill="none" viewBox="0 0 20 34">
+      <path d="M10 1v32M3 10h14" stroke="currentColor" strokeLinecap="round" strokeWidth="1.25" />
+    </svg>
   );
 }
 
 function SiteFooter() {
+  const { footer } = site;
+  const gatherings = serviceTimes.filter((service) =>
+    (footer.gatheringDays as readonly string[]).includes(service.day),
+  );
+
   return (
     <footer className="site-footer">
-      <div className="site-footer__inner">
-        <div className="footer-welcome">
-          <div>
-            <p className="footer-welcome__eyebrow">Come as you are</p>
-            <p className="footer-welcome__title">There is a seat saved for <em>you</em> this Sunday.</p>
-          </div>
-          <Link className="footer-welcome__cta" to="/contact">
-            Plan your visit <ArrowUpRight aria-hidden="true" />
-          </Link>
-        </div>
-        <div className="footer-grid">
-          <div className="footer-brand">
-            <Link className="footer-brand__name" to="/">{site.name}</Link>
-            <p>{site.mission}</p>
-            <div className="footer-socials" aria-label="Social media">
-              {site.socialLinks.map((item) => {
-                const Icon = item.label === "Instagram" ? Instagram : Facebook;
-                return (
-                  <a aria-label={item.label} href={item.href} key={item.label}>
-                    <Icon aria-hidden="true" />
-                  </a>
-                );
-              })}
+      {/* A wide, shallow arch rising out of the page, like the top of a church window. */}
+      <svg
+        aria-hidden="true"
+        className="site-footer__arch"
+        preserveAspectRatio="none"
+        viewBox="0 0 1440 120"
+      >
+        <path className="site-footer__arch-fill" d="M0 120 C 260 8, 1180 8, 1440 120 Z" />
+        <path
+          className="site-footer__arch-line"
+          d="M0 120 C 260 8, 1180 8, 1440 120"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+
+      <div className="site-footer__body">
+        <div className="site-footer__inner">
+          <div className="footer-banner">
+            <div className="footer-banner__half">
+              <p className="footer-banner__title">{footer.visitTitle}</p>
+              <Link className="footer-button footer-button--solid" to="/contact">
+                {footer.visitButton}
+              </Link>
+            </div>
+            <div className="footer-banner__half">
+              <p className="footer-banner__title">{footer.giveTitle}</p>
+              <Link className="footer-button footer-button--outline" to="/donate">
+                {footer.giveButton}
+              </Link>
             </div>
           </div>
-          <div className="footer-column">
-            <h2>Explore</h2>
-            <ul>
-              {site.pageLinks.map((item) => (
-                <li key={item.to}><Link to={item.to}>{item.label}</Link></li>
-              ))}
-            </ul>
+
+          <div className="footer-columns">
+            <div className="footer-brand">
+              <FooterCross className="footer-brand__cross" />
+              <Link className="footer-brand__name" to="/">
+                {site.name}
+              </Link>
+              <p className="footer-brand__welcome">{footer.welcome}</p>
+              <div aria-label="Social media" className="footer-socials" role="group">
+                {site.socialLinks.map((item) => {
+                  const Icon = item.label === "Instagram" ? Instagram : Facebook;
+                  return (
+                    <a aria-label={item.label} href={item.href} key={item.label}>
+                      <Icon aria-hidden="true" />
+                    </a>
+                  );
+                })}
+              </div>
+            </div>
+
+            <div className="footer-column">
+              <h2>{footer.gatheringsTitle}</h2>
+              <dl className="footer-gatherings">
+                {gatherings.map((service) => (
+                  <div key={service.day}>
+                    <dt>{service.day}</dt>
+                    <dd>
+                      {service.time} <span>· {service.gathering}</span>
+                    </dd>
+                  </div>
+                ))}
+              </dl>
+              <address className="footer-address">{contactContent.address}</address>
+            </div>
+
+            <nav aria-label="Footer" className="footer-column">
+              <h2>{footer.exploreTitle}</h2>
+              <ul className="footer-links">
+                {footer.exploreLinks.map((item) => (
+                  <li key={item.label}>
+                    <Link to={item.to} {...("hash" in item ? { hash: item.hash } : {})}>
+                      {item.label}
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </nav>
           </div>
-          <div className="footer-column">
-            <h2>Gather with us</h2>
-            <ul className="footer-services">
-              {serviceTimes.map((service) => (
-                <li key={service.day}>
-                  <Clock aria-hidden="true" />
-                  <span className="footer-services__day">{service.day}</span>
-                  <span className="footer-services__time">{service.time}</span>
-                </li>
-              ))}
-            </ul>
-          </div>
-          <div className="footer-column">
-            <h2>Keep in touch</h2>
-            <ul className="footer-contact">
-              <li><MapPin aria-hidden="true" /><span>{contactContent.address}</span></li>
-              <li><Phone aria-hidden="true" /><a href={`tel:${contactContent.phone.replace(/[^+\d]/g, "")}`}>{contactContent.phone}</a></li>
-              <li><Mail aria-hidden="true" /><a href={`mailto:${contactContent.email}`}>{contactContent.email}</a></li>
-            </ul>
-          </div>
-        </div>
-        <div className="footer-bottom">
-          <span>© {new Date().getFullYear()} {site.name}</span>
-          <span className="footer-bottom__note">{site.donationNote}</span>
-          <div className="footer-bottom__links">
-            {site.footerPolicy.map((item) => <a href="#" key={item}>{item}</a>)}
-            <button
-              aria-label="Back to top"
-              className="footer-top-button"
-              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-              type="button"
-            >
-              <ArrowUp aria-hidden="true" />
-            </button>
+
+          <div className="footer-bottom">
+            <FooterCross className="footer-bottom__cross" />
+            <p>
+              © {new Date().getFullYear()} {site.name}
+            </p>
           </div>
         </div>
       </div>
@@ -286,18 +328,32 @@ function SiteFooter() {
 }
 
 export function ChurchLayout({ children }: { children: ReactNode }) {
-  const { pathname } = useLocation();
+  const pathname = usePathname();
+  const { hash } = useLocation();
+  const mainRef = useRef<HTMLElement>(null);
 
+  // A new page opens at the top, unless the link names a section (/ministries#charity):
+  // then it opens right at that section.
   useEffect(() => {
-    window.scrollTo({ top: 0, behavior: "instant" });
-  }, [pathname]);
+    const target = hash ? document.getElementById(hash) : null;
+    if (target) target.scrollIntoView({ block: "start", behavior: "instant" });
+    else window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname, hash]);
+
+  useReveal(
+    useCallback(() => mainRef.current, []),
+    pathname,
+  );
 
   return (
     <div className="church-site">
-      <a className="skip-link" href="#main-content">Skip to content</a>
+      <a className="skip-link" href="#main-content">
+        Skip to content
+      </a>
       <SiteHeader />
-      <main id="main-content">{children}</main>
-      {pathname !== "/give" && pathname !== "/" && <GiveInvitation />}
+      <main id="main-content" ref={mainRef}>
+        {children}
+      </main>
       <SiteFooter />
     </div>
   );

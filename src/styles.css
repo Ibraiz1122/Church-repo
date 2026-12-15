@@ -54,6 +54,10 @@
 }
 
 :root {
+  /* Widest the page content grows on large screens. */
+  --site-width: 1600px;
+  /* Space between the content and the screen edge: 24px on phones, up to 72px on desktops. */
+  --gutter: clamp(1.5rem, 5vw, 4.5rem);
   --radius: 0.25rem;
   --oxblood: oklch(0.2489 0.0635 13.86);
   --parchment: oklch(0.9480 0.0188 83.06);
@@ -180,6 +184,9 @@
 }
 
 .church-site {
+  /* Room for the fixed header; its height never changes the page layout. */
+  --header-h: 117px;
+  padding-top: var(--header-h);
   overflow: clip;
   background: var(--background);
   color: var(--foreground);
@@ -201,24 +208,32 @@
   transform: translateY(0);
 }
 
+/* Fixed, not sticky: when it shrinks on scroll, nothing below moves. (As a sticky header its
+   shrinking pulled the page up, which made it grow again: a flicker loop near the top.) */
 .site-header {
-  position: sticky;
+  position: fixed;
   z-index: 30;
   top: 0;
+  right: 0;
+  left: 0;
   border-bottom: 1px solid var(--brass);
   background: var(--background);
-  transition: background-color 180ms ease, color 180ms ease;
+  transition: background-color 180ms ease, color 180ms ease, box-shadow 250ms ease;
+}
+
+.site-header--compact {
+  box-shadow: 0 10px 30px -22px color-mix(in oklch, var(--oxblood) 55%, transparent);
 }
 
 .site-header__inner {
   display: grid;
-  width: min(100% - 3rem, 1280px);
+  width: min(100% - 2 * var(--gutter), var(--site-width));
   min-height: 116px;
   margin-inline: auto;
   grid-template-columns: 1fr auto 1fr;
   align-items: center;
   gap: 1.5rem;
-  transition: min-height 180ms ease;
+  transition: min-height 250ms var(--ease-gentle, ease);
 }
 
 .site-header--compact .site-header__inner {
@@ -228,7 +243,7 @@
 .desktop-nav {
   display: flex;
   align-items: center;
-  gap: 1.75rem;
+  gap: 2.1rem;
 }
 
 .desktop-nav--right {
@@ -239,7 +254,8 @@
   position: relative;
   padding-block: 0.4rem;
   color: var(--foreground);
-  font-size: 0.88rem;
+  font-size: 0.95rem;
+  letter-spacing: 0.01em;
   text-decoration: none;
   transition: color 160ms ease;
 }
@@ -281,16 +297,13 @@
 
 .church-logo > span:last-child {
   font-family: var(--font-display);
-  font-size: 1.42rem;
+  font-size: 1.5rem;
   font-weight: 600;
   line-height: 1.05;
+  transition: font-size 250ms var(--ease-gentle, ease);
 }
 
-.church-logo--compact {
-  flex-direction: row;
-  gap: 0.7rem;
-}
-
+/* Compact: the same stacked logo, just a little smaller, so nothing jumps sideways. */
 .church-logo--compact > span:last-child {
   font-size: 1.3rem;
 }
@@ -347,6 +360,11 @@
   color: var(--parchment);
 }
 
+.site-button--give,
+.site-button--donate { display: inline-flex; align-items: center; gap: 0.45rem; }
+.site-button__heart { width: 0.95rem; height: 0.95rem; fill: currentColor; }
+.site-button--donate { min-width: 150px; justify-content: center; }
+
 .site-button--give:hover {
   border-color: var(--oxblood);
   background: var(--brass);
@@ -391,7 +409,7 @@
 }
 
 .page-wrap {
-  width: min(100% - 3rem, 1160px);
+  width: min(100% - 2 * var(--gutter), var(--site-width));
   margin-inline: auto;
 }
 
@@ -431,6 +449,9 @@
 .page-section {
   padding-block: 6.5rem;
 }
+
+/* An opening title sits close to what follows it. */
+.page-section:has(> .page-intro) { padding-bottom: 1rem; }
 
 .section-heading {
   max-width: 620px;
@@ -527,6 +548,9 @@
   line-height: 1.45;
 }
 
+
+
+
 .home-hero {
   padding: 5rem 1.5rem 6rem;
   text-align: center;
@@ -570,6 +594,7 @@
 }
 
 .service-strip {
+  scroll-margin-top: 5rem; /* the footer "Gatherings" link lands here */
   padding: 1.8rem 1.5rem;
   border-block: 1px solid var(--soft-stone);
   background: var(--card);
@@ -577,7 +602,7 @@
 
 .service-strip__inner {
   display: grid;
-  width: min(100%, 1050px);
+  width: min(100%, 1280px);
   margin-inline: auto;
   grid-template-columns: repeat(3, 1fr);
 }
@@ -604,7 +629,7 @@
 
 .story-section__image {
   width: 100%;
-  max-width: 470px;
+  max-width: 560px;
   justify-self: center;
 }
 
@@ -630,11 +655,15 @@
 .ministry-grid {
   display: grid;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  align-items: start;
+  align-items: stretch;
   gap: 1rem;
 }
 
+/* Cards share one height; "Read more" sits on the same line in every card. */
 .ministry-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
   min-width: 0;
   padding: 0.8rem 0.8rem 1.5rem;
   border: 1px solid color-mix(in oklch, var(--ministry-tint) 48%, var(--soft-stone));
@@ -649,6 +678,7 @@
 .ministry-card--ochre { --ministry-tint: var(--glass-ochre); }
 
 .ministry-card__image {
+  align-self: stretch;
   margin-bottom: 1.2rem;
   border-color: color-mix(in oklch, var(--ministry-tint) 42%, var(--soft-stone));
   background: color-mix(in oklch, var(--ministry-tint) 15%, var(--soft-stone));
@@ -663,14 +693,14 @@
 }
 
 .ministry-card p {
-  min-height: 4.7rem;
-  margin: 0.45rem 0 0.75rem;
+  margin: 0.45rem 0 1.1rem;
   color: var(--foreground);
-  font-size: 0.86rem;
+  font-size: 0.92rem;
   line-height: 1.55;
 }
 
 .ministry-card a {
+  margin-top: auto;
   color: var(--ministry-tint);
   font-size: 0.84rem;
   font-weight: 600;
@@ -691,6 +721,11 @@
 }
 
 .giving-band .eyebrow { color: var(--brass); }
+
+/* The band's main button: brass on the dark band so it stands out, centred under the copy. */
+.giving-band .home-hero__actions { justify-content: center; margin-top: 2.5rem; }
+.giving-band .site-button { border-color: var(--brass); background: var(--brass); color: var(--oxblood); }
+.giving-band .site-button:hover { border-color: var(--parchment); background: var(--parchment); color: var(--oxblood); }
 
 .giving-use-grid {
   display: grid;
@@ -763,7 +798,7 @@
 
 .about-story__image { width: 100%; max-width: 440px; justify-self: center; }
 .about-story__copy h2 { margin: 0 0 1rem; color: var(--oxblood); font-family: var(--font-display); font-size: 2.5rem; font-weight: 500; line-height: 1.12; }
-.about-story__copy p { max-width: 62ch; color: var(--muted-foreground); }
+.about-story__copy p { max-width: 62ch; margin: 1rem 0 0; color: var(--muted-foreground); line-height: 1.75; }
 
 .beliefs-section {
   border-block: 1px solid var(--brass);
@@ -785,24 +820,29 @@
 
 .leader-grid {
   display: grid;
+  max-width: 1080px;
+  margin-inline: auto;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 2rem;
 }
 
-.leader-card { max-width: 320px; margin-inline: auto; text-align: center; }
+/* Full column width, so every portrait is the same size whatever the name length. */
+.leader-card { width: 100%; max-width: 320px; margin-inline: auto; text-align: center; }
 .leader-card__image { width: 100%; max-width: 270px; margin-inline: auto; }
 .leader-card h3 { margin: 1rem 0 0; color: var(--oxblood); font-family: var(--font-display); font-size: 1.7rem; font-weight: 600; }
 .leader-card p { margin: 0.1rem 0 0; color: var(--muted-foreground); font-size: 0.88rem; }
 
 .about-closing {
-  padding: 3.5rem 1.5rem 5.5rem;
+  padding: 3.5rem 1.5rem 2.5rem;
   border-top: 1px solid var(--brass);
   text-align: center;
 }
 
-.about-closing p { margin: 0 0 1rem; color: var(--oxblood); font-family: var(--font-display); font-size: 2.1rem; }
+.about-closing p { margin: 0 0 1.2rem; color: var(--oxblood); font-family: var(--font-display); font-size: clamp(1.6rem, 4vw, 2.1rem); line-height: 1.25; text-wrap: balance; }
 
 .ministry-detail {
+  /* Room for the sticky header when a "Read more" link jumps here. */
+  scroll-margin-top: 6.5rem;
   display: grid;
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
   align-items: center;
@@ -820,17 +860,127 @@
 .give-page { padding: 5rem 1.5rem 6rem; }
 .give-page .page-intro { margin-bottom: 2.5rem; }
 
-.offering-card {
-  width: min(100%, 700px);
-  margin-inline: auto;
-  padding: 1.25rem;
+/* Donate page: the church's bank details for a transfer (src/routes/donate.tsx). */
+.bank-card {
+  container-type: inline-size;
+  width: 100%;
+  padding: clamp(1.6rem, 4vw, 2.6rem);
   border: 1px solid var(--brass);
   background: var(--card);
   box-shadow: inset 0 0 0 5px var(--card), inset 0 0 0 6px color-mix(in oklch, var(--brass) 58%, transparent);
 }
+.bank-card__head { display: flex; align-items: flex-start; gap: 1rem; margin-bottom: 1.6rem; }
+.bank-card__icon { flex-shrink: 0; width: 2.7rem; height: 2.7rem; padding: 0.62rem; border-radius: 999px; background: var(--oxblood); color: var(--brass); }
+.bank-card h2 { margin: 0; color: var(--oxblood); font-family: var(--font-display); font-size: 2rem; font-weight: 500; line-height: 1.1; }
+.bank-card__head p { margin: 0.35rem 0 0; color: var(--muted-foreground); }
+.bank-card__head .bank-card__kicker { margin: 0 0 0.3rem; color: var(--glass-wine); font-size: 0.72rem; font-weight: 700; letter-spacing: 0.16em; text-transform: uppercase; }
 
-.offering-card__inner { padding: 1.5rem; }
-.offering-form { display: grid; gap: 1.45rem; }
+.bank-card__details { margin: 0; border-top: 1px solid var(--soft-stone); }
+.bank-card__details > div {
+  display: grid;
+  grid-template-columns: minmax(0, 12rem) minmax(0, 1fr);
+  align-items: center;
+  gap: 1rem;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid var(--soft-stone);
+}
+.bank-card__details dt { color: var(--muted-foreground); font-size: 0.78rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; }
+.bank-card__details dd { display: flex; min-width: 0; align-items: center; justify-content: space-between; gap: 0.8rem; margin: 0; color: var(--oxblood); font-weight: 600; }
+.bank-card__number { overflow-wrap: anywhere; font-family: ui-monospace, "SF Mono", Menlo, Consolas, monospace; font-size: 1.12rem; letter-spacing: 0.05em; }
+
+.copy-button {
+  display: inline-flex;
+  flex-shrink: 0;
+  min-height: 38px;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.8rem;
+  border: 1px solid var(--brass);
+  border-radius: 2px;
+  background: transparent;
+  color: var(--oxblood);
+  cursor: pointer;
+  font-size: 0.8rem;
+  font-weight: 600;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+.copy-button svg { width: 0.95rem; height: 0.95rem; }
+.copy-button:hover { border-color: var(--oxblood); background: var(--oxblood); color: var(--parchment); }
+.copy-button.is-copied { border-color: var(--brass); background: color-mix(in oklch, var(--brass) 22%, var(--card)); color: var(--oxblood); }
+.copy-button:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+
+.copy-all {
+  display: flex;
+  width: 100%;
+  min-height: 48px;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin-top: 1.2rem;
+  border: 1px solid var(--oxblood);
+  border-radius: 2px;
+  background: var(--oxblood);
+  color: var(--parchment);
+  cursor: pointer;
+  font-size: 0.9rem;
+  font-weight: 600;
+  transition: background-color 200ms ease, color 200ms ease, border-color 200ms ease;
+}
+.copy-all svg { width: 1.05rem; height: 1.05rem; }
+.copy-all:hover { border-color: var(--soft-oxblood); background: var(--soft-oxblood); }
+.copy-all.is-copied { border-color: var(--brass); background: var(--brass); color: var(--oxblood); }
+.copy-all:focus-visible { outline: 2px solid var(--brass); outline-offset: 3px; }
+
+/* Three steps, each with a brass numeral in a small circle and a line joining them. */
+.bank-card__steps { display: grid; gap: 1.1rem; margin: 2rem 0 0; padding: 0; list-style: none; }
+.bank-card__steps li { position: relative; display: grid; grid-template-columns: 2rem minmax(0, 1fr); gap: 0.9rem; align-items: start; }
+.bank-card__steps li:not(:last-child)::before { position: absolute; top: 2rem; bottom: -1.1rem; left: 1rem; width: 1px; background: color-mix(in oklch, var(--brass) 55%, transparent); content: ""; }
+.bank-card__step-number {
+  display: grid;
+  width: 2rem;
+  height: 2rem;
+  place-items: center;
+  border: 1px solid var(--brass);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--oxblood);
+  font-size: 0.85rem;
+  font-variant-numeric: lining-nums;
+  font-weight: 700;
+}
+.bank-card__steps h3 { margin: 0.2rem 0 0.15rem; color: var(--oxblood); font-size: 0.98rem; font-weight: 600; }
+.bank-card__steps p { margin: 0; color: var(--muted-foreground); font-size: 0.92rem; line-height: 1.6; }
+.bank-card__funds { margin: 1.2rem 0 0 2.9rem; color: var(--muted-foreground); font-size: 0.82rem; }
+
+/* Wide enough: the three steps sit in one row, joined left to right. */
+@container (min-width: 520px) {
+  .bank-card__steps { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; }
+  .bank-card__steps li { display: block; }
+  .bank-card__step-number { margin-bottom: 0.7rem; }
+  .bank-card__steps li:not(:last-child)::before { top: 1rem; right: -1.2rem; bottom: auto; left: 2.6rem; width: auto; height: 1px; }
+  .bank-card__steps h3 { margin-top: 0; }
+  .bank-card__steps p { font-size: 0.86rem; }
+  .bank-card__funds { margin-left: 0; }
+}
+.bank-card__note {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: 1.5rem 0 0;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--soft-stone);
+  color: var(--muted-foreground);
+  font-size: 0.86rem;
+  line-height: 1.6;
+}
+.bank-card__note svg { flex-shrink: 0; width: 1.1rem; height: 1.1rem; margin-top: 0.15rem; color: var(--brass); }
+.bank-card a { color: var(--oxblood); text-decoration-color: var(--brass); text-underline-offset: 3px; }
+
+/* Before the numbers are filled in: one slim notice, not a large empty box. */
+.bank-card--pending { display: flex; align-items: center; gap: 1rem; padding: 1.4rem 1.6rem; }
+.bank-card--pending h2 { font-size: 1.45rem; }
+.bank-card--pending p { margin: 0.3rem 0 0; color: var(--muted-foreground); font-size: 0.92rem; line-height: 1.6; }
+
 .form-group { display: grid; gap: 0.45rem; }
 .form-group label,
 .form-group legend { color: var(--foreground); font-size: 0.9rem; font-weight: 600; }
@@ -858,60 +1008,72 @@
 .select-input[aria-invalid="true"],
 .textarea-input[aria-invalid="true"] { border-color: var(--glass-wine); }
 
-.frequency-options {
+/* Donate page layout: details on the left, impact and reassurance beside them. */
+.donate-layout {
   display: grid;
-  grid-template-columns: repeat(2, 1fr);
-  border: 1px solid var(--soft-stone);
+  max-width: 1120px;
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1.35fr) minmax(280px, 0.85fr);
+  align-items: start;
+  gap: clamp(1.5rem, 3vw, 2.5rem);
 }
 
-.choice-label {
-  position: relative;
-  display: flex;
-  min-height: 46px;
-  align-items: center;
-  justify-content: center;
-  gap: 0.5rem;
-  padding: 0.55rem;
-  color: var(--foreground);
-  cursor: pointer;
-}
+.donate-aside { display: grid; gap: 1.5rem; }
+/* Numbers not filled in yet: one centred column, so nothing sits beside an empty space. */
+.donate-layout:has(.bank-card--pending) { grid-template-columns: minmax(0, 1fr); max-width: 720px; }
 
-.choice-label + .choice-label { border-left: 1px solid var(--soft-stone); }
-.choice-label input { accent-color: var(--oxblood); }
-.choice-label:has(input:checked) { background: color-mix(in oklch, var(--brass) 19%, var(--card)); color: var(--oxblood); font-weight: 600; }
-
-.amount-grid {
-  display: grid;
-  grid-template-columns: repeat(5, minmax(0, 1fr));
-  gap: 0.5rem;
-}
-
-.amount-choice {
-  min-height: 46px;
-  padding: 0.4rem 0.35rem;
-  border: 1px solid var(--soft-stone);
-  border-radius: 2px;
-  background: transparent;
-  color: var(--foreground);
-  font-size: 0.84rem;
-  cursor: pointer;
-  transition: border-color 160ms ease, background-color 160ms ease, color 160ms ease;
-}
-
-.amount-choice:hover,
-.amount-choice[aria-pressed="true"] { border-color: var(--oxblood); background: var(--oxblood); color: var(--parchment); }
-
-.gift-summary {
-  padding: 1rem;
-  border-block: 1px solid var(--brass);
-  color: var(--oxblood);
-  font-family: var(--font-display);
-  font-size: 1.3rem;
+.impact-card {
+  padding: 1.8rem 1.7rem 1.6rem;
+  border: 1px solid color-mix(in oklch, var(--brass) 60%, transparent);
+  border-radius: 50% 50% 4px 4px / 64px 64px 4px 4px;
+  background: var(--oxblood);
+  color: var(--parchment);
   text-align: center;
 }
+.impact-card .cross-mark { margin: 0.4rem auto 0.6rem; }
+.impact-card h2 { margin: 0 0 1.3rem; color: var(--parchment); font-family: var(--font-display); font-size: 1.6rem; font-weight: 500; }
+.impact-card ul { display: grid; gap: 1.1rem; margin: 0; padding: 0; list-style: none; text-align: left; }
+.impact-card__row { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; }
+.impact-card__title { font-family: var(--font-display); font-size: 1.15rem; }
+.impact-card__percent { color: var(--brass); font-family: var(--font-display); font-size: 1.35rem; }
+.impact-card__bar {
+  display: block;
+  width: var(--share, 0%);
+  height: 2px;
+  margin: 0.4rem 0 0.45rem;
+  background: var(--brass);
+  transform-origin: left;
+}
+.impact-card p { margin: 0; color: color-mix(in oklch, var(--parchment) 72%, transparent); font-size: 0.84rem; line-height: 1.55; }
+.impact-card.reveal-run .impact-card__bar { animation: share-grow 1200ms var(--ease-gentle) 350ms backwards; }
 
-.offering-submit { width: 100%; min-height: 50px; }
-.offering-submit:disabled { border-color: var(--soft-stone); background: var(--soft-stone); color: var(--muted-foreground); }
+.assurances { display: grid; gap: 1rem; margin: 0; padding: 0 0.2rem; list-style: none; }
+.assurances li { display: grid; grid-template-columns: 1.4rem minmax(0, 1fr); gap: 0.8rem; align-items: start; }
+.assurances svg { width: 1.3rem; height: 1.3rem; margin-top: 0.1rem; color: var(--brass); }
+.assurances h3 { margin: 0; color: var(--oxblood); font-size: 0.95rem; font-weight: 600; }
+.assurances p { margin: 0.15rem 0 0; color: var(--muted-foreground); font-size: 0.86rem; line-height: 1.55; }
+
+/* Other ways to give */
+.other-ways { max-width: 1120px; margin: 4.5rem auto 0; }
+.other-ways__grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1.2rem; margin: 0; padding: 0; list-style: none; }
+.other-ways__grid li {
+  padding: 1.8rem 1.6rem;
+  border: 1px solid var(--soft-stone);
+  border-radius: 1.25rem;
+  background: var(--card);
+  transition: transform 300ms var(--ease-gentle, ease), border-color 300ms ease, box-shadow 300ms ease;
+}
+.other-ways__grid li:hover { transform: translateY(-3px); border-color: var(--brass); box-shadow: 0 22px 40px -30px color-mix(in oklch, var(--oxblood) 60%, transparent); }
+.other-ways__icon { width: 2.6rem; height: 2.6rem; padding: 0.6rem; border-radius: 999px; background: var(--oxblood); color: var(--brass); }
+.other-ways__grid h3 { margin: 1rem 0 0.35rem; color: var(--oxblood); font-family: var(--font-display); font-size: 1.45rem; font-weight: 500; }
+.other-ways__grid p { margin: 0 0 0.9rem; color: var(--muted-foreground); font-size: 0.92rem; line-height: 1.65; }
+.other-ways__grid p:last-child { margin-bottom: 0; }
+
+@media (max-width: 960px) {
+  .donate-layout { grid-template-columns: minmax(0, 1fr); max-width: 720px; }
+  .other-ways__grid { grid-template-columns: minmax(0, 1fr); max-width: 720px; margin-inline: auto; }
+}
+
 .trust-note { max-width: 660px; margin: 1.2rem auto 0; color: var(--muted-foreground); font-size: 0.82rem; text-align: center; }
 
 .thank-you {
@@ -936,147 +1098,413 @@
 .offertory-prayer p { color: var(--muted-foreground); font-family: var(--font-display); font-size: 1.25rem; font-style: italic; }
 .giving-faq { max-width: 760px; margin: 4rem auto 0; }
 
+/* The page intro sits just above, so this section does not need its own top padding. */
+.contact-intro { padding-bottom: 3.5rem; }
+.contact-section { padding-top: 0; padding-bottom: 3rem; }
+
 .contact-layout {
   display: grid;
-  grid-template-columns: minmax(0, 1.1fr) minmax(280px, 0.9fr);
-  gap: 4rem;
+  max-width: 1240px;
+  margin-inline: auto;
+  grid-template-columns: minmax(0, 1.15fr) minmax(300px, 0.85fr);
+  gap: 4.5rem;
   align-items: start;
 }
 
 .contact-form-area h2,
 .contact-details h2 { margin: 0 0 1.4rem; color: var(--oxblood); font-family: var(--font-display); font-size: 2rem; font-weight: 500; }
 .contact-form { display: grid; gap: 1.1rem; }
-.contact-details { padding-top: 0.1rem; }
-.contact-details dl { margin: 0; }
-.contact-details dl div { padding: 0.85rem 0; border-bottom: 1px solid var(--soft-stone); }
-.contact-details dt { color: var(--glass-wine); font-size: 0.78rem; font-weight: 600; }
-.contact-details dd { margin: 0.18rem 0 0; color: var(--foreground); }
-.contact-details a { text-decoration-color: var(--brass); text-underline-offset: 3px; }
-.contact-map { margin-top: 2.4rem; }
-.contact-map .image-placeholder { width: 100%; }
 
-.give-invitation {
-  position: relative;
-  z-index: 0;
-  padding: 4.5rem 1.5rem 5rem;
+/* Details card: the dark panel balances the form, in the same colours as the giving band. */
+.contact-details {
+  padding: 2.4rem 2.2rem;
+  border: 1px solid color-mix(in oklch, var(--brass) 55%, transparent);
+  border-radius: 1.25rem;
+  background: var(--oxblood);
+  color: var(--parchment);
+}
+.contact-details h2 { color: var(--parchment); }
+.contact-details dl { margin: 0; }
+.contact-details dl div {
+  display: grid;
+  grid-template-columns: 1.15rem minmax(0, 1fr);
+  column-gap: 0.9rem;
+  padding: 0.95rem 0;
+  border-bottom: 1px solid color-mix(in oklch, var(--parchment) 14%, transparent);
+}
+.contact-details dl div:first-child { padding-top: 0; }
+.contact-details dl svg { grid-row: span 2; width: 1.15rem; height: 1.15rem; margin-top: 0.15rem; color: var(--brass); }
+.contact-details dt { color: var(--brass); font-size: 0.74rem; font-weight: 600; letter-spacing: 0.08em; text-transform: uppercase; }
+.contact-details dd { margin: 0.22rem 0 0; color: var(--parchment); overflow-wrap: anywhere; }
+.contact-details a { color: var(--parchment); text-decoration-color: var(--brass); text-underline-offset: 3px; }
+.contact-details a:hover { color: var(--brass); }
+
+.contact-gatherings { margin-top: 2rem; }
+.contact-gatherings h3 { margin: 0 0 0.8rem; color: var(--parchment); font-family: var(--font-display); font-size: 1.45rem; font-weight: 500; }
+.contact-gatherings ul { display: grid; gap: 0.5rem; margin: 0; padding: 0; list-style: none; }
+.contact-gatherings li {
+  display: grid;
+  grid-template-columns: 6.5rem minmax(0, 1fr) auto;
+  align-items: baseline;
+  gap: 0.75rem;
+  padding: 0.7rem 0.9rem;
+  border-radius: 0.6rem;
+  background: color-mix(in oklch, var(--parchment) 6%, transparent);
+}
+.contact-gatherings__day { font-weight: 600; }
+.contact-gatherings__what { color: color-mix(in oklch, var(--parchment) 72%, transparent); font-size: 0.88rem; }
+.contact-gatherings__time { color: var(--brass); font-family: var(--font-display); font-size: 1.15rem; }
+
+
+/* ------------------------------------------------------------------
+   Home ministries: one ministry large inside an arch, the full list
+   beside it (src/components/ministry-explorer.tsx).
+     1280px+   heading centred, frame and list side by side
+     700-1279  heading centred, list as one row, frame full width
+     < 700     list as a swipe row, photo above the text
+   ------------------------------------------------------------------ */
+.ministry-explorer {
+  padding-block: clamp(4rem, 7vw, 6.5rem);
   border-top: 1px solid var(--brass);
-  background: var(--background);
+}
+
+.ministry-explorer__grid {
+  display: grid;
+  grid-template-areas:
+    "intro intro"
+    "frame tabs";
+  grid-template-columns: minmax(0, 1fr) minmax(260px, 320px);
+  align-items: center;
+  column-gap: clamp(2.5rem, 5vw, 5rem);
+}
+.ministry-explorer__intro { grid-area: intro; }
+
+/* The arch: an outer hairline, then a window that clips photo and panel to the curve.
+   The curve's height follows the frame's width, so a narrow frame never eats the photo. */
+.ministry-explorer__frame {
+  grid-area: frame;
+  container-type: inline-size;
+  padding: 12px;
+  border: 1px solid color-mix(in oklch, var(--brass) 55%, transparent);
+  border-radius: 50% 50% 6px 6px / 18cqw 18cqw 6px 6px;
+}
+.ministry-explorer__window {
+  display: grid;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: 50% 50% 4px 4px / 17cqw 17cqw 4px 4px;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+  background: var(--card);
+}
+
+.ministry-explorer__photos { position: relative; overflow: hidden; }
+.explorer-photo {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.06);
+  transition: opacity 900ms ease, transform 7s cubic-bezier(0.2, 0.6, 0.2, 1);
+}
+.explorer-photo.is-active { opacity: 1; transform: scale(1); }
+
+.ministry-explorer__panel {
+  display: grid;
+  align-items: center;
+  padding: clamp(2.5rem, 6cqw, 4rem) clamp(1.4rem, 4cqw, 2.6rem) clamp(1.6rem, 4cqw, 2.4rem);
+  border-left: 1px solid color-mix(in oklch, var(--brass) 35%, transparent);
   text-align: center;
 }
+.ministry-explorer__panel-body { display: grid; justify-items: center; animation: rise-in 650ms var(--ease-gentle) both; }
+.ministry-explorer__panel h3 { margin: 0.9rem 0 0.55rem; color: var(--oxblood); font-family: var(--font-display); font-size: clamp(1.7rem, 3.4cqw, 2.3rem); font-weight: 500; line-height: 1.1; }
+.ministry-explorer__panel p { max-width: 36ch; margin: 0 0 1.3rem; color: var(--muted-foreground); font-size: 0.95rem; line-height: 1.7; }
+.ministry-explorer__panel .text-link { white-space: nowrap; }
 
-.give-invitation__scripture {
-  margin: 0;
-  color: var(--oxblood);
-  font-family: var(--font-display);
-  font-size: 1.75rem;
-  font-style: italic;
+.explorer-candle { width: 32px; height: 46px; color: var(--brass); }
+.explorer-candle__flame { transform-box: fill-box; transform-origin: 50% 100%; animation: candle-flicker 3.2s ease-in-out infinite; }
+@keyframes candle-flicker {
+  0%, 100% { transform: scale(1) rotate(0deg); opacity: 1; }
+  30% { transform: scale(1.04, 0.96) rotate(-2deg); opacity: 0.85; }
+  60% { transform: scale(0.97, 1.04) rotate(1.5deg); opacity: 1; }
 }
 
-.give-invitation__citation { margin: 0.15rem 0 1.25rem; color: var(--muted-foreground); font-size: 0.78rem; }
-.give-invitation__title { margin: 0; color: var(--oxblood); font-family: var(--font-display); font-size: 2.2rem; font-weight: 500; }
-.give-invitation__copy { margin: 0.4rem auto 1.2rem; color: var(--muted-foreground); }
+/* The list (side by side on wide screens) */
+.ministry-explorer__tabs { grid-area: tabs; display: grid; }
 
-.site-footer {
+.explorer-tab {
   position: relative;
-  z-index: 1;
-  isolation: isolate;
-  padding: 7.3rem 1.5rem 0;
-  background:
-    radial-gradient(ellipse 60% 40% at 50% 0%, color-mix(in oklch, var(--brass) 22%, transparent), transparent 70%),
-    radial-gradient(ellipse 40% 30% at 0% 100%, color-mix(in oklch, var(--brass) 10%, transparent), transparent 70%),
-    var(--oxblood);
+  display: grid;
+  padding: 1.05rem 0 1.15rem;
+  border: 0;
+  border-bottom: 1px solid color-mix(in oklch, var(--brass) 40%, transparent);
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  font: inherit;
+  text-align: left;
+}
+.explorer-tab:first-child { border-top: 1px solid color-mix(in oklch, var(--brass) 40%, transparent); }
+.explorer-tab:focus-visible { outline: 2px solid var(--brass); outline-offset: 4px; }
+
+.explorer-tab__head { display: flex; align-items: center; justify-content: space-between; gap: 1rem; }
+.explorer-tab__title {
+  color: color-mix(in oklch, var(--oxblood) 55%, var(--parchment));
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 2.3vw, 2.2rem);
+  font-weight: 500;
+  line-height: 1.1;
+  transition: color 300ms ease, transform 400ms var(--ease-gentle);
+}
+.explorer-tab:hover .explorer-tab__title { color: var(--oxblood); transform: translateX(4px); }
+.explorer-tab.is-active .explorer-tab__title { color: var(--oxblood); transform: none; }
+
+.explorer-tab .cross-mark { opacity: 0; transform: scale(0.6); transition: opacity 300ms ease, transform 400ms var(--ease-gentle); }
+.explorer-tab.is-active .cross-mark { opacity: 1; transform: scale(1.35); }
+
+/* The short summary opens under the chosen title. */
+.explorer-tab__summary { display: grid; grid-template-rows: 0fr; transition: grid-template-rows 450ms var(--ease-gentle); }
+.explorer-tab__summary > span { overflow: hidden; color: var(--muted-foreground); font-size: 0.92rem; line-height: 1.6; opacity: 0; transition: opacity 300ms ease; }
+.explorer-tab.is-active .explorer-tab__summary { grid-template-rows: 1fr; }
+.explorer-tab.is-active .explorer-tab__summary > span { padding-top: 0.45rem; opacity: 1; transition-delay: 120ms; }
+
+/* Time left before the next ministry. */
+.explorer-tab__progress {
+  position: absolute;
+  bottom: -1px;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--oxblood);
+  transform-origin: left;
+  animation: explorer-progress 7s linear both;
+}
+@keyframes explorer-progress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+/* Laptops and tablets: the list becomes one centred row above a full-width frame. */
+@media (max-width: 1279px) {
+  .ministry-explorer__grid {
+    grid-template-areas: "intro" "tabs" "frame";
+    grid-template-columns: minmax(0, 1fr);
+    row-gap: 2rem;
+  }
+  .ministry-explorer__intro { margin-bottom: 0; }
+  .ministry-explorer__tabs {
+    display: flex;
+    gap: clamp(1.2rem, 3vw, 2.6rem);
+    margin-inline: calc(-1 * var(--gutter));
+    padding: 0 var(--gutter) 0.2rem;
+    overflow-x: auto;
+    scroll-padding-inline: var(--gutter);
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+  .ministry-explorer__tabs::-webkit-scrollbar { display: none; }
+  /* Auto margins centre the row while it fits, and let it scroll from the first name when it doesn't. */
+  .explorer-tab:first-child { margin-left: auto; }
+  .explorer-tab:last-child { margin-right: auto; }
+  .explorer-tab { flex: 0 0 auto; padding: 0 0 0.55rem; border-top: 0 !important; border-bottom-color: transparent; scroll-snap-align: start; }
+  .explorer-tab.is-active { border-bottom-color: color-mix(in oklch, var(--brass) 60%, transparent); }
+  .explorer-tab__title { font-size: clamp(1.45rem, 2.6vw, 1.9rem); }
+  .explorer-tab:hover .explorer-tab__title { transform: none; }
+  .explorer-tab .cross-mark,
+  .explorer-tab__summary { display: none; }
+  .ministry-explorer__frame { width: min(100%, 980px); justify-self: center; }
+}
+
+/* Phones: the row of names starts at the left edge and scrolls; photo above the text. */
+@media (max-width: 699px) {
+  .ministry-explorer__frame { padding: 9px; border-radius: 50% 50% 6px 6px / 30cqw 30cqw 6px 6px; }
+  .ministry-explorer__window { aspect-ratio: auto; grid-template-columns: minmax(0, 1fr); border-radius: 50% 50% 4px 4px / 29cqw 29cqw 4px 4px; }
+  .ministry-explorer__photos { aspect-ratio: 4 / 3; }
+  .ministry-explorer__panel { border-top: 1px solid color-mix(in oklch, var(--brass) 35%, transparent); border-left: 0; }
+}
+
+/* ------------------------------------------------------------------
+   Footer: an arch rises out of the page into the burgundy, then a
+   two-part invitation (visit / give), three quiet columns and a small
+   cross above the copyright. Brass is used only as fine hairlines.
+   ------------------------------------------------------------------ */
+.site-footer {
+  --footer-line: color-mix(in oklch, var(--brass) 30%, transparent);
+  --footer-soft: color-mix(in oklch, var(--parchment) 74%, transparent);
+  /* A quiet vertical shading: warmer at the arch, deeper at the very bottom. */
+  --footer-top: color-mix(in oklch, var(--oxblood) 86%, var(--glass-wine));
+  --footer-bottom: color-mix(in oklch, var(--oxblood) 82%, black);
+  /* No extra gap: the page's last section already ends with its own padding. */
+  margin-top: 1.5rem;
   color: var(--parchment);
 }
 
-.site-footer::before {
-  position: absolute;
-  z-index: -1;
-  top: -124px;
-  left: 50%;
-  width: min(460px, calc(100vw - 56px));
-  height: 248px;
-  transform: translateX(-50%);
+.site-footer__arch {
+  display: block;
+  width: 100%;
+  height: clamp(44px, 7vw, 104px);
+  margin-bottom: -1px; /* no hairline gap between the arch and the body */
+}
+.site-footer__arch-fill { fill: var(--footer-top); }
+.site-footer__arch-line { fill: none; stroke: color-mix(in oklch, var(--brass) 55%, transparent); stroke-width: 1; }
+
+.site-footer__body {
+  padding: clamp(1.5rem, 3vw, 2.5rem) var(--gutter) 2rem;
+  /* Starts at exactly the arch colour, so arch and body read as one surface. The brass glow
+     sits behind the visit / give banner and fades out before it reaches the arch. */
+  background:
+    radial-gradient(ellipse 42% 16% at 50% 20%, color-mix(in oklch, var(--brass) 9%, transparent), transparent 70%),
+    linear-gradient(180deg, var(--footer-top) 0%, var(--oxblood) 45%, var(--footer-bottom) 100%);
+}
+
+.site-footer__inner { width: min(100%, 1240px); margin-inline: auto; }
+
+/* Visit | Give */
+.footer-banner {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding-bottom: clamp(3rem, 6vw, 4.5rem);
+  border-bottom: 1px solid var(--footer-line);
+}
+.footer-banner__half {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 0.5rem clamp(1.5rem, 4vw, 4rem);
+  text-align: center;
+}
+.footer-banner__half + .footer-banner__half { border-left: 1px solid var(--footer-line); }
+.footer-banner__title {
+  max-width: 17ch;
+  margin: 0 0 1.6rem;
+  color: var(--parchment);
+  font-family: var(--font-display);
+  font-size: clamp(1.7rem, 2.6vw, 2.35rem);
+  font-weight: 500;
+  line-height: 1.15;
+}
+
+.footer-button {
+  display: inline-flex;
+  min-height: 46px;
+  align-items: center;
+  justify-content: center;
+  padding: 0.7rem 1.7rem;
   border: 1px solid var(--brass);
-  border-bottom: 0;
-  border-radius: 50% 50% 0 0 / 52% 52% 0 0;
-  background: var(--oxblood);
-  content: "";
-  pointer-events: none;
+  border-radius: 2px;
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+.footer-button--solid { background: var(--brass); color: var(--oxblood); }
+.footer-button--solid:hover { border-color: var(--parchment); background: var(--parchment); }
+.footer-button--outline { background: transparent; color: var(--brass); }
+.footer-button--outline:hover { background: var(--brass); color: var(--oxblood); }
+.footer-button:focus-visible { outline: 2px solid var(--parchment); outline-offset: 3px; }
+
+/* Brand | Gatherings & Location | Explore */
+.footer-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr) minmax(0, 0.7fr);
+  gap: clamp(2.5rem, 5vw, 5rem);
+  padding-block: clamp(3rem, 6vw, 4.5rem);
 }
 
-.site-footer > .cross-mark {
-  position: absolute;
-  top: -114px;
-  left: 50%;
-  z-index: 1;
-  transform: translateX(-50%);
+.footer-brand__cross { display: block; width: 18px; height: 30px; margin-bottom: 1rem; color: var(--brass); }
+.footer-brand__name {
+  color: var(--parchment);
+  font-family: var(--font-display);
+  font-size: 1.75rem;
+  font-weight: 600;
+  line-height: 1.1;
+  text-decoration: none;
 }
+.footer-brand__welcome { max-width: 36ch; margin: 0.8rem 0 1.4rem; color: var(--footer-soft); font-size: 0.92rem; line-height: 1.65; }
 
-.site-footer__inner { position: relative; width: min(100%, 1220px); margin-inline: auto; }
-.footer-grid { display: grid; grid-template-columns: 1.3fr 0.8fr 1fr 1.1fr; gap: 2.5rem; }
-.footer-brand__name { color: var(--parchment); font-family: var(--font-display); font-size: 1.65rem; font-weight: 600; text-decoration: none; }
-.footer-brand p { max-width: 30ch; margin: 0.65rem 0 0; color: color-mix(in oklch, var(--parchment) 76%, transparent); font-size: 0.88rem; }
-.footer-column h2 { margin: 0 0 0.8rem; color: var(--brass); font-family: var(--font-display); font-size: 1.25rem; font-weight: 600; }
-.footer-column ul { display: grid; gap: 0.35rem; margin: 0; padding: 0; list-style: none; }
-.footer-column li,
-.footer-column p { margin: 0; color: color-mix(in oklch, var(--parchment) 80%, transparent); font-size: 0.82rem; }
-.footer-column li a,
-.footer-socials a { color: inherit; text-decoration-color: color-mix(in oklch, var(--brass) 60%, transparent); text-underline-offset: 3px; }
-.footer-column li a:hover,
-.footer-socials a:hover { color: var(--brass); }
-.footer-column li span + span { margin-left: 0.45rem; }
-.footer-socials { display: flex; gap: 0.6rem; margin-top: 1.2rem; }
-.footer-socials a { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 1px solid color-mix(in oklch, var(--brass) 55%, transparent); border-radius: 999px; transition: background-color 200ms, color 200ms, transform 200ms; }
-.footer-socials a:hover { background: var(--brass); color: var(--oxblood); transform: translateY(-2px); }
+.footer-socials { display: flex; gap: 0.65rem; }
+.footer-socials a {
+  display: grid;
+  width: 2.5rem;
+  height: 2.5rem;
+  place-items: center;
+  border: 1px solid color-mix(in oklch, var(--brass) 55%, transparent);
+  border-radius: 999px;
+  color: var(--parchment);
+  transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease;
+}
+.footer-socials a:hover { border-color: var(--brass); background: var(--brass); color: var(--oxblood); }
+.footer-socials a:focus-visible { outline: 2px solid var(--parchment); outline-offset: 3px; }
 .footer-socials svg { width: 1.05rem; height: 1.05rem; }
 
-.footer-welcome { display: flex; align-items: center; justify-content: space-between; gap: 2rem; margin-bottom: 3.5rem; padding: 2rem 2.25rem; border: 1px solid color-mix(in oklch, var(--brass) 45%, transparent); border-radius: 1.25rem; background: linear-gradient(120deg, color-mix(in oklch, var(--parchment) 8%, transparent), color-mix(in oklch, var(--brass) 12%, transparent)); }
-.footer-welcome__eyebrow { margin: 0 0 0.4rem; color: var(--brass); font-size: 0.72rem; font-weight: 600; letter-spacing: 0.2em; text-transform: uppercase; }
-.footer-welcome__title { max-width: 26ch; margin: 0; font-family: var(--font-display); font-size: clamp(1.6rem, 3vw, 2.3rem); line-height: 1.15; }
-.footer-welcome__title em { color: var(--brass); }
-.footer-welcome__cta { display: inline-flex; flex-shrink: 0; align-items: center; gap: 0.5rem; padding: 0.9rem 1.5rem; border-radius: 999px; background: var(--brass); color: var(--oxblood); font-weight: 600; text-decoration: none; transition: transform 200ms, box-shadow 200ms; }
-.footer-welcome__cta:hover { transform: translateY(-2px); box-shadow: 0 12px 30px -10px color-mix(in oklch, var(--brass) 70%, transparent); }
-.footer-welcome__cta:focus-visible { outline: 2px solid var(--parchment); outline-offset: 3px; }
-.footer-welcome__cta svg { width: 1.1rem; height: 1.1rem; }
-
-.footer-services { gap: 0.55rem !important; }
-.footer-services li { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: 0.6rem; padding: 0.6rem 0.8rem; border-left: 2px solid var(--brass); border-radius: 0 0.5rem 0.5rem 0; background: color-mix(in oklch, var(--parchment) 6%, transparent); }
-.footer-services svg { grid-row: span 2; width: 1rem; height: 1rem; margin-top: 0.15rem; color: var(--brass); }
-.footer-services__day { color: var(--parchment); font-weight: 600; }
-.footer-services__time { margin-left: 0 !important; }
-.footer-contact { gap: 0.7rem !important; }
-.footer-contact li { display: flex; align-items: flex-start; gap: 0.6rem; min-width: 0; overflow-wrap: anywhere; }
-.footer-contact svg { flex-shrink: 0; width: 1rem; height: 1rem; margin-top: 0.1rem; color: var(--brass); }
-
-.footer-wordmark {
-  margin: 4.1rem 0 0;
-  overflow: hidden;
-  background: linear-gradient(180deg, color-mix(in oklch, var(--brass) 75%, var(--oxblood)), color-mix(in oklch, var(--brass) 15%, var(--oxblood)));
-  background-clip: text;
-  color: transparent;
+.footer-column h2 {
+  margin: 0 0 1.1rem;
+  color: var(--brass);
   font-family: var(--font-display);
-  font-size: clamp(2rem, 7vw, 5.5rem);
+  font-size: 1.35rem;
   font-weight: 500;
-  line-height: 0.95;
-  text-align: center;
-  white-space: nowrap;
 }
 
+.footer-gatherings { display: grid; gap: 0.85rem; margin: 0; }
+.footer-gatherings dt { color: var(--parchment); font-size: 0.92rem; font-weight: 600; }
+.footer-gatherings dd { margin: 0.1rem 0 0; color: var(--parchment); font-size: 0.92rem; }
+.footer-gatherings dd span { color: var(--footer-soft); }
+.footer-address {
+  margin-top: 1.3rem;
+  padding-top: 1.1rem;
+  border-top: 1px solid var(--footer-line);
+  color: var(--footer-soft);
+  font-size: 0.92rem;
+  font-style: normal;
+  line-height: 1.6;
+}
+
+.footer-links { display: grid; gap: 0.6rem; margin: 0; padding: 0; list-style: none; }
+.footer-links a {
+  color: var(--footer-soft);
+  font-size: 0.92rem;
+  text-decoration: none;
+  background: linear-gradient(var(--brass), var(--brass)) left bottom / 0 1px no-repeat;
+  transition: color 200ms ease, background-size 300ms var(--ease-gentle, ease);
+}
+.footer-links a:hover { color: var(--parchment); background-size: 100% 1px; }
+
+/* Copyright */
 .footer-bottom {
-  display: flex;
-  min-height: 66px;
-  align-items: center;
-  justify-content: space-between;
-  gap: 1.2rem;
-  border-top: 1px solid color-mix(in oklch, var(--brass) 50%, transparent);
-  color: color-mix(in oklch, var(--parchment) 72%, transparent);
-  font-size: 0.74rem;
+  display: grid;
+  justify-items: center;
+  gap: 0.55rem;
+  padding-top: 1.8rem;
+  border-top: 1px solid color-mix(in oklch, var(--parchment) 12%, transparent);
+  color: color-mix(in oklch, var(--parchment) 55%, transparent);
+  font-size: 0.78rem;
+  letter-spacing: 0.04em;
+  text-align: center;
+}
+.footer-bottom__cross { width: 10px; height: 17px; color: var(--brass); opacity: 0.8; }
+.footer-bottom p { margin: 0; }
+
+@media (max-width: 900px) {
+  .footer-columns { grid-template-columns: 1fr 1fr; }
+  .footer-brand { grid-column: 1 / -1; }
 }
 
-.footer-bottom__note { max-width: 45ch; text-align: center; }
-.footer-bottom__links { display: flex; gap: 1rem; }
-.footer-bottom__links a { color: inherit; text-decoration: none; }
-.footer-bottom__links a:hover { color: var(--brass); }
+@media (max-width: 680px) {
+  .footer-banner { grid-template-columns: 1fr; }
+  .footer-banner__half { padding: 0; }
+  .footer-banner__half + .footer-banner__half {
+    margin-top: 2.5rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--footer-line);
+    border-left: 0;
+  }
+  .footer-columns { grid-template-columns: 1fr; gap: 2.4rem; text-align: center; }
+  .footer-brand { display: grid; justify-items: center; }
+  .footer-brand__welcome { margin-inline: auto; }
+  .footer-socials { justify-content: center; }
+}
 
 .not-found-page {
   min-height: 54vh;
@@ -1091,21 +1519,20 @@
 .not-found-page p { margin: 0.5rem 0 1.2rem; color: var(--muted-foreground); }
 
 @media (max-width: 900px) {
-  .site-header__inner { width: min(100% - 2rem, 1280px); }
+  .site-header__inner { width: min(100% - 2rem, var(--site-width)); }
   .desktop-nav { gap: 1rem; }
   .church-logo { min-width: 210px; }
   .church-logo > span:last-child { font-size: 1.25rem; }
-  .page-wrap { width: min(100% - 2.5rem, 1160px); }
+  .page-wrap { width: min(100% - 2.5rem, var(--site-width)); }
   .story-section,
   .about-story,
   .ministry-detail { gap: 2.5rem; }
   .ministry-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .footer-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); row-gap: 2rem; }
-  .footer-bottom { flex-wrap: wrap; justify-content: center; padding-block: 1rem; }
 }
 
 @media (max-width: 680px) {
   body { font-size: 0.96rem; }
+  .church-site { --header-h: 71px; }
   .site-header__inner { display: flex; min-height: 70px; justify-content: space-between; gap: 0.8rem; }
   .site-header--compact .site-header__inner { min-height: 64px; }
   .desktop-nav { display: none; }
@@ -1119,7 +1546,7 @@
   .mobile-nav { display: grid; gap: 0.1rem; padding: 0.7rem 1.25rem 1.1rem; border-top: 1px solid var(--soft-stone); background: var(--background); }
   .mobile-nav .nav-link { padding: 0.8rem 0.3rem; border-bottom: 1px solid var(--soft-stone); font-family: var(--font-display); font-size: 1.35rem; }
   .mobile-nav .nav-link:last-child { border-bottom: 0; }
-  .page-wrap { width: min(100% - 2rem, 1160px); }
+  .page-wrap { width: min(100% - 2rem, var(--site-width)); }
   .page-section { padding-block: 4.4rem; }
   .page-intro h1,
   .home-hero h1 { font-size: 2.75rem; }
@@ -1166,26 +1593,13 @@
   .ministry-detail { padding-block: 3rem; }
   .ministry-detail:nth-of-type(even) .ministry-detail__image { order: initial; }
   .ministry-detail__image { width: min(100%, 320px); }
-  .give-page { padding: 3.7rem 1rem 4rem; }
-  .offering-card { padding: 0.7rem; }
-  .offering-card__inner { padding: 0.9rem 0.6rem; }
-  .amount-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-  .amount-choice:last-child { grid-column: 2; }
+  .give-page { padding: 3.7rem 1rem 5rem; }
+  .bank-card__head { flex-direction: column; }
+  .bank-card__details > div { grid-template-columns: minmax(0, 1fr); gap: 0.35rem; }
   .contact-details { order: -1; }
   .contact-details h2 { margin-bottom: 0.9rem; }
-  .give-invitation { padding: 3.4rem 1rem 4rem; }
-  .give-invitation__scripture { font-size: 1.4rem; }
-  .give-invitation__title { font-size: 1.8rem; }
-  .site-footer { padding: 6rem 1.2rem 0; }
-  .site-footer::before { top: -86px; height: 172px; }
-  .site-footer > .cross-mark { top: -78px; }
-  .footer-grid { grid-template-columns: 1fr 1fr; gap: 1.8rem 1rem; }
-  .footer-brand { grid-column: 1 / -1; }
-  .footer-welcome { flex-direction: column; align-items: flex-start; padding: 1.5rem; }
-  .footer-wordmark { margin-top: 2.8rem; font-size: 1.7rem; }
-  .footer-bottom { display: grid; justify-items: center; gap: 0.45rem; padding-block: 1rem; text-align: center; }
-  .footer-bottom__note { order: 1; }
-  .footer-bottom__links { order: 2; }
+  .contact-details { padding: 1.7rem 1.3rem; }
+  .contact-gatherings li { grid-template-columns: 5.6rem minmax(0, 1fr) auto; gap: 0.5rem; padding: 0.65rem 0.75rem; }
 }
 
 @media (max-width: 380px) {
@@ -1198,7 +1612,6 @@
   .ministry-grid { grid-template-columns: 1fr; }
   .ministry-card { width: min(100%, 270px); margin-inline: auto; }
   .ministry-card p { min-height: auto; }
-  .footer-grid { grid-template-columns: 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -1218,10 +1631,10 @@
   display: grid;
   grid-template-columns: minmax(0, 1.1fr) minmax(0, 0.9fr);
   align-items: center;
-  gap: 4rem;
-  width: min(100%, 1220px);
+  gap: 5rem;
+  width: min(100%, var(--site-width));
   margin-inline: auto;
-  padding: 5rem 1.5rem 6rem;
+  padding: 5rem var(--gutter) 6rem;
   text-align: left;
 }
 .home-hero::before {
@@ -1245,8 +1658,8 @@
 .home-hero__stats div { display: flex; flex-direction: column-reverse; }
 .home-hero__stats dd { margin: 0; color: var(--oxblood); font-family: var(--font-display); font-size: 2.2rem; line-height: 1; }
 .home-hero__stats dt { margin-top: 0.35rem; color: var(--muted-foreground); font-size: 0.78rem; }
-.home-hero__frame { width: min(100%, 440px); margin: 0 auto; }
-.home-hero__frame .image-placeholder { min-height: 540px; }
+.home-hero__frame { width: min(100%, 520px); margin: 0 auto; }
+.home-hero__frame .image-placeholder { min-height: 620px; }
 .home-hero__badge { position: absolute; z-index: 2; bottom: 2.2rem; left: -2.5rem; display: grid; gap: 0.2rem; padding: 1rem 1.3rem; border: 1px solid var(--brass); border-radius: 1rem; background: var(--oxblood); color: var(--parchment); box-shadow: 0 20px 40px -18px color-mix(in oklch, var(--oxblood) 70%, transparent); }
 .home-hero__badge-label { color: var(--brass); font-size: 0.7rem; font-weight: 600; letter-spacing: 0.14em; text-transform: uppercase; }
 .home-hero__badge-time { font-family: var(--font-display); font-size: 1.8rem; line-height: 1.1; }
@@ -1278,40 +1691,137 @@
   .home-hero__stats dd { font-size: 1.7rem; }
 }
 
-/* Footer: floating bento panel */
-.site-footer { margin: 5rem 1rem 1rem; padding: 1.25rem; border-radius: 2rem; overflow: hidden; }
-.site-footer::before { display: none; }
-.site-footer__inner { width: min(100%, 1280px); }
-.footer-welcome { margin-bottom: 1rem; border-radius: 1.5rem; }
-.footer-grid { gap: 1rem; }
-.footer-grid > div { padding: 1.6rem; border: 1px solid color-mix(in oklch, var(--parchment) 10%, transparent); border-radius: 1.5rem; background: color-mix(in oklch, var(--parchment) 4%, transparent); transition: border-color 250ms; }
-.footer-grid > div:hover { border-color: color-mix(in oklch, var(--brass) 50%, transparent); }
-.footer-wordmark { margin: 2.5rem 0 0.5rem; font-size: clamp(2rem, 8.2vw, 7.4rem); font-weight: 600; letter-spacing: -0.03em; line-height: 0.85; }
-.footer-bottom { padding-inline: 0.5rem; border-top-color: color-mix(in oklch, var(--parchment) 12%, transparent); }
-.footer-bottom__links { align-items: center; }
-.footer-top-button { display: grid; width: 2.5rem; height: 2.5rem; place-items: center; border: 0; border-radius: 999px; background: var(--brass); color: var(--oxblood); cursor: pointer; transition: transform 200ms; }
-.footer-top-button:hover { transform: translateY(-3px); }
-.footer-top-button:focus-visible { outline: 2px solid var(--parchment); outline-offset: 3px; }
-.footer-top-button svg { width: 1.1rem; height: 1.1rem; }
-@media (max-width: 640px) {
-  .site-footer { margin: 3rem 0.5rem 0.5rem; padding: 0.75rem; border-radius: 1.5rem; }
-  .footer-grid { grid-template-columns: 1fr; }
-  .footer-grid > div { padding: 1.25rem; }
-}
-
-.contact-map__frame { display: block; width: 100%; aspect-ratio: 4 / 3; border: 1px solid var(--brass); border-radius: 1.25rem; filter: sepia(0.25) saturate(0.85); }
-
 /* Review pass: calmer, less template-like details */
 .home-hero__pill { padding: 0; border: 0; border-radius: 0; background: none; color: var(--oxblood); letter-spacing: 0.14em; }
-.site-footer { margin: 5rem 0 0; padding: 4rem 1.5rem 1.5rem; border-radius: 0; }
-.footer-welcome { margin-bottom: 3rem; padding: 0 0 2.5rem; border: 0; border-bottom: 1px solid color-mix(in oklch, var(--brass) 35%, transparent); border-radius: 0; background: none; }
-.footer-welcome__cta { border-radius: 0.25rem; }
-.footer-welcome__cta:hover, .footer-socials a:hover, .footer-top-button:hover { transform: none; box-shadow: none; }
-.footer-grid { gap: 2.5rem; }
-.footer-grid > div { padding: 0; border: 0; border-radius: 0; background: none; }
-.footer-services li { padding: 0; border: 0; border-radius: 0; background: none; }
-.footer-bottom { margin-top: 3rem; }
-@media (max-width: 640px) {
-  .site-footer { margin: 3rem 0 0; padding: 3rem 1.25rem 1.25rem; }
-  .footer-welcome { flex-direction: column; align-items: flex-start; }
+
+/* Hero sizing. The photo takes the frame's width and gets its height from the 3:4 ratio.
+   (Fixed min-heights used to force it wider than its column: the photo spilled out of the
+   frame at 1024px and pushed the text off a 320px phone.) */
+.home-hero__frame .image-placeholder { width: 100%; min-height: 0; }
+
+@media (max-width: 900px) {
+  .home-hero { grid-template-columns: minmax(0, 1fr); }
+  .home-hero__frame { width: min(100%, 440px); }
+}
+
+@media (max-width: 680px) {
+  .home-hero { padding-inline: var(--gutter); }
+  .home-hero h1 { font-size: clamp(2.4rem, 11.5vw, 3rem); }
+  .home-hero__frame { width: min(100%, 360px); }
+}
+
+/* ------------------------------------------------------------------
+   Motion: slow, soft and quiet, like light coming through a window.
+   Only opacity and transform are animated, so it stays cheap.
+   Everything below is switched off by the prefers-reduced-motion rule.
+   ------------------------------------------------------------------ */
+:root {
+  --ease-gentle: cubic-bezier(0.22, 0.7, 0.2, 1);
+}
+
+@keyframes rise-in {
+  from { opacity: 0; transform: translateY(18px); }
+  to { opacity: 1; transform: none; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes light-settle {
+  from { opacity: 0; transform: scale(1.08); filter: brightness(1.18); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+@keyframes cross-vertical {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+
+@keyframes cross-horizontal {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes share-grow {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}
+
+@keyframes mark-glow {
+  0% { opacity: 0; transform: scale(0.7); box-shadow: 0 0 0 0 color-mix(in oklch, var(--brass) 55%, transparent); }
+  60% { opacity: 1; transform: scale(1); }
+  100% { box-shadow: 0 0 0 14px transparent; }
+}
+
+/* Page change: the new page fades in softly. */
+main#main-content { animation: fade-in 450ms ease-out both; }
+
+/* The small cross in the logo draws itself as each page opens. */
+.site-header .cross-mark span:first-child { transform-origin: top; animation: cross-vertical 700ms var(--ease-gentle) 150ms both; }
+.site-header .cross-mark span:last-child { transform-origin: center; animation: cross-horizontal 600ms var(--ease-gentle) 650ms both; }
+
+/* Home hero: words arrive in reading order, the photo settles like morning light. */
+.home-hero__inner > * { animation: rise-in 900ms var(--ease-gentle) both; }
+.home-hero__inner > :nth-child(1) { animation-delay: 100ms; }
+.home-hero__inner > :nth-child(2) { animation-delay: 220ms; }
+.home-hero__inner > :nth-child(3) { animation-delay: 380ms; }
+.home-hero__inner > :nth-child(4) { animation-delay: 520ms; }
+.home-hero__frame .image-placeholder__photo { animation: light-settle 1800ms var(--ease-gentle) 150ms both; }
+.home-hero__badge { animation: rise-in 800ms var(--ease-gentle) 1000ms both; }
+
+/* Inner pages: the opening title rises in the same way. */
+.page-intro > * { animation: rise-in 850ms var(--ease-gentle) both; }
+.page-intro > :nth-child(2) { animation-delay: 120ms; }
+.page-intro > :nth-child(3) { animation-delay: 240ms; }
+
+/* Scroll reveal (see src/hooks/use-reveal.ts). "backwards" fill only, so hover effects keep working. */
+.reveal-pending { opacity: 0; }
+.reveal-run { animation: rise-in 850ms var(--ease-gentle) var(--reveal-delay, 0ms) backwards; }
+
+/* Photos inside arches ease in a touch slower than their cards. */
+.reveal-run .image-placeholder__photo,
+.reveal-run.image-placeholder__photo { animation: light-settle 1400ms var(--ease-gentle) var(--reveal-delay, 0ms) backwards; }
+
+/* Ministry cards: a quiet lift and a slow drift of the photo on hover. */
+.ministry-card { transition: transform 400ms var(--ease-gentle), box-shadow 400ms var(--ease-gentle); }
+.ministry-card .image-placeholder__photo { transition: transform 1200ms var(--ease-gentle); }
+.ministry-card:hover { transform: translateY(-4px); box-shadow: 0 22px 40px -30px color-mix(in oklch, var(--oxblood) 70%, transparent); }
+.ministry-card:hover .image-placeholder__photo { transform: scale(1.04); }
+
+/* Story and ministry-detail photos drift slightly on hover too. */
+.story-section__image .image-placeholder__photo,
+.ministry-detail__image .image-placeholder__photo,
+.leader-card .image-placeholder__photo { transition: transform 1200ms var(--ease-gentle); }
+.story-section__image:hover .image-placeholder__photo,
+.ministry-detail__image:hover .image-placeholder__photo,
+.leader-card:hover .image-placeholder__photo { transform: scale(1.03); }
+
+/* Giving shares: a thin brass line grows to each share, so 45 / 30 / 25 is felt, not just read. */
+.giving-use__bar {
+  display: block;
+  width: var(--share, 0%);
+  height: 2px;
+  margin: 0.6rem 0 0.2rem;
+  background: var(--brass);
+  transform-origin: left;
+}
+.giving-use.reveal-run .giving-use__bar { animation: share-grow 1200ms var(--ease-gentle) calc(var(--reveal-delay, 0ms) + 300ms) backwards; }
+
+/* Buttons and links: calm colour changes, plus a small nudge for arrow links. */
+.site-button { transition: background-color 220ms ease, color 220ms ease, border-color 220ms ease, transform 220ms ease; }
+.site-button:active { transform: translateY(1px); }
+.text-link svg { transition: transform 300ms var(--ease-gentle); }
+.text-link:hover svg { transform: translate(2px, -2px); }
+
+/* Beliefs / FAQ: the answer fades in when a question is opened. */
+.beliefs-list details[open] > p { animation: rise-in 500ms var(--ease-gentle) both; }
+
+/* After a gift or message: the cross mark glows in, a small moment of thanks. */
+.thank-you { animation: rise-in 700ms var(--ease-gentle) both; }
+.thank-you__mark { animation: mark-glow 1400ms var(--ease-gentle) 150ms both; }
+
+@media (prefers-reduced-motion: reduce) {
+  .reveal-pending { opacity: 1; }
 }

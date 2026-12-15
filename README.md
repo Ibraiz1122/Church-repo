@@ -1,24 +1,35 @@
-# Remix of Remix of Remix of Website Idea Starter
+# Church of Innocent Sinners
 
-i want ot make webiste should i give you prompt
-
-This project was built with [Lovable](https://lovable.dev).
-
-## Build with Lovable
-
-Continue developing this project in the [Lovable editor](https://lovable.dev/projects/a2a23cd8-dc11-4649-babc-f080b38b1488).
-
-- **Ship faster**: describe what you want to build and Lovable handles the code.
-- **Stay in sync**: every change made in Lovable is committed straight to this repository.
-- **Full ownership**: this code is yours. Push to `main` on GitHub and your changes sync back into Lovable, ready for your next prompt.
+Website for the Church of Innocent Sinners, built with React, TanStack Router and Tailwind CSS.
 
 ## Development
 
-Prefer working locally? You need Node.js and npm — [install with nvm](https://github.com/nvm-sh/nvm#installing-and-updating).
+```sh
+npm install
+npm run dev
+```
+
+## Build for hosting
 
 ```sh
-git clone <this-repository-url>
-cd <repository-name>
-npm i
-npm run dev
+npm run build
+```
+
+This creates a static site in `dist/` (every page pre-rendered to HTML). Upload everything
+inside `dist/`, including the hidden `.htaccess` file, to `public_html` on your host
+(Hostinger, Namecheap, or any cPanel / Apache host). The site must be served from the domain root.
+
+## Bank details for donations
+
+The Donate page shows the church's bank details so people can give by bank transfer.
+Open `src/data/site.ts`, find `bankDetails`, and paste the account number and the routing
+number between the quotes. Check that `accountName` matches the name on the bank account.
+Then run `npm run build` again and upload the new `dist/`.
+
+While either number is empty, the Donate page asks visitors to contact the church instead.
+
+## Tests
+
+```sh
+npm test
 ```

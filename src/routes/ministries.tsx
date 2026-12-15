@@ -39,7 +39,7 @@ function MinistriesPage() {
 
       <section className="page-wrap ministries-list">
         {ministries.map((ministry) => (
-          <article className="ministry-detail" key={ministry.id}>
+          <article className="ministry-detail" id={ministry.id} key={ministry.id}>
             <div className="ministry-detail__image">
               <ImagePlaceholder
                 alt={ministry.imageLabel.replace("Photo: ", "")}
@@ -58,8 +58,8 @@ function MinistriesPage() {
                   <ArrowUpRight aria-hidden="true" />
                 </Link>
               ) : (
-                <Link className="text-link" to="/give">
-                  Support this work
+                <Link className="text-link" to="/contact">
+                  Get involved
                   <ArrowUpRight aria-hidden="true" />
                 </Link>
               )}

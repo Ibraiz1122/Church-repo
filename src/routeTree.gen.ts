@@ -12,7 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as AboutRouteImport } from './routes/about'
 import { Route as ContactRouteImport } from './routes/contact'
-import { Route as GiveRouteImport } from './routes/give'
+import { Route as DonateRouteImport } from './routes/donate'
 import { Route as MinistriesRouteImport } from './routes/ministries'
 
 const IndexRoute = IndexRouteImport.update({
@@ -30,9 +30,9 @@ const ContactRoute = ContactRouteImport.update({
   path: '/contact',
   getParentRoute: () => rootRouteImport,
 } as any)
-const GiveRoute = GiveRouteImport.update({
-  id: '/give',
-  path: '/give',
+const DonateRoute = DonateRouteImport.update({
+  id: '/donate',
+  path: '/donate',
   getParentRoute: () => rootRouteImport,
 } as any)
 const MinistriesRoute = MinistriesRouteImport.update({
@@ -45,14 +45,14 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
-  '/give': typeof GiveRoute
+  '/donate': typeof DonateRoute
   '/ministries': typeof MinistriesRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
-  '/give': typeof GiveRoute
+  '/donate': typeof DonateRoute
   '/ministries': typeof MinistriesRoute
 }
 export interface FileRoutesById {
@@ -60,22 +60,22 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/about': typeof AboutRoute
   '/contact': typeof ContactRoute
-  '/give': typeof GiveRoute
+  '/donate': typeof DonateRoute
   '/ministries': typeof MinistriesRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
-  fullPaths: '/' | '/about' | '/contact' | '/give' | '/ministries'
+  fullPaths: '/' | '/about' | '/contact' | '/donate' | '/ministries'
   fileRoutesByTo: FileRoutesByTo
-  to: '/' | '/about' | '/contact' | '/give' | '/ministries'
-  id: '__root__' | '/' | '/about' | '/contact' | '/give' | '/ministries'
+  to: '/' | '/about' | '/contact' | '/donate' | '/ministries'
+  id: '__root__' | '/' | '/about' | '/contact' | '/donate' | '/ministries'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   AboutRoute: typeof AboutRoute
   ContactRoute: typeof ContactRoute
-  GiveRoute: typeof GiveRoute
+  DonateRoute: typeof DonateRoute
   MinistriesRoute: typeof MinistriesRoute
 }
 
@@ -102,11 +102,11 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof ContactRouteImport
       parentRoute: typeof rootRouteImport
     }
-    '/give': {
-      id: '/give'
-      path: '/give'
-      fullPath: '/give'
-      preLoaderRoute: typeof GiveRouteImport
+    '/donate': {
+      id: '/donate'
+      path: '/donate'
+      fullPath: '/donate'
+      preLoaderRoute: typeof DonateRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/ministries': {
@@ -123,7 +123,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   AboutRoute: AboutRoute,
   ContactRoute: ContactRoute,
-  GiveRoute: GiveRoute,
+  DonateRoute: DonateRoute,
   MinistriesRoute: MinistriesRoute,
 }
 export const routeTree = rootRouteImport

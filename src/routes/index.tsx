@@ -1,15 +1,12 @@
+import type { CSSProperties } from "react";
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Coffee, HeartHandshake, MapPin, Music } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ChurchLayout, ImagePlaceholder } from "@/components/church-site";
+import { MinistryExplorer } from "@/components/ministry-explorer";
 import { churchImages } from "@/data/church-images";
-import {
-  homeContent,
-  ministries,
-  serviceTimes,
-  upcomingEvents,
-} from "@/data/site";
+import { homeContent, serviceTimes, upcomingEvents } from "@/data/site";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -33,9 +30,21 @@ export const Route = createFileRoute("/")({
 });
 
 const firstVisitSteps = [
-  { icon: HeartHandshake, title: "A warm welcome", text: "Someone will meet you at the door, show you around and help you find a seat." },
-  { icon: Music, title: "Honest worship", text: "About an hour of songs, prayer and a short, practical message from scripture." },
-  { icon: Coffee, title: "Coffee after", text: "Stay for coffee and conversation. It is the easiest way to meet people." },
+  {
+    icon: HeartHandshake,
+    title: "A warm welcome",
+    text: "Someone will meet you at the door, show you around and help you find a seat.",
+  },
+  {
+    icon: Music,
+    title: "Honest worship",
+    text: "About an hour of songs, prayer and a short, practical message from scripture.",
+  },
+  {
+    icon: Coffee,
+    title: "Coffee after",
+    text: "Stay for coffee and conversation. It is the easiest way to meet people.",
+  },
 ];
 
 function HomePage() {
@@ -53,7 +62,7 @@ function HomePage() {
               <Link to="/contact">{homeContent.visitButton}</Link>
             </Button>
             <Button asChild className="site-button site-button--outline" variant="outline">
-              <Link to="/give">Give with a willing heart</Link>
+              <Link to="/donate">Donate</Link>
             </Button>
           </div>
         </div>
@@ -70,12 +79,14 @@ function HomePage() {
           <div className="home-hero__badge">
             <span className="home-hero__badge-label">Join us this {serviceTimes[0].day}</span>
             <span className="home-hero__badge-time">{serviceTimes[0].time}</span>
-            <span className="home-hero__badge-place"><MapPin aria-hidden="true" /> Austin, Texas</span>
+            <span className="home-hero__badge-place">
+              <MapPin aria-hidden="true" /> Austin, Texas
+            </span>
           </div>
         </div>
       </section>
 
-      <section aria-label="Weekly gatherings" className="service-strip">
+      <section aria-label="Weekly gatherings" className="service-strip" id="gatherings">
         <div className="service-strip__inner">
           {serviceTimes.map((service) => (
             <div className="service-item" key={service.day}>
@@ -129,36 +140,7 @@ function HomePage() {
         </div>
       </section>
 
-      <section className="page-section ministry-section">
-        <div className="page-wrap">
-          <div className="section-heading section-heading--centered">
-            <p className="eyebrow">Ministries</p>
-            <h2>{homeContent.ministriesTitle}</h2>
-            <p>{homeContent.ministriesIntro}</p>
-          </div>
-
-          <div className="ministry-grid">
-            {ministries.map((ministry) => (
-              <article
-                className={`ministry-card ministry-card--${ministry.tone}`}
-                key={ministry.id}
-              >
-                <ImagePlaceholder
-                  alt={ministry.homeImageLabel.replace("Photo: ", "")}
-                  className="ministry-card__image"
-                  label={ministry.homeImageLabel}
-                  ratio="1:1"
-                  shape="arch"
-                  src={churchImages.ministries[ministry.id]}
-                />
-                <h3>{ministry.title}</h3>
-                <p>{ministry.summary}</p>
-                <Link to="/ministries">Read more</Link>
-              </article>
-            ))}
-          </div>
-        </div>
-      </section>
+      <MinistryExplorer />
 
       <section className="page-section giving-band">
         <div className="page-wrap">
@@ -172,6 +154,11 @@ function HomePage() {
             {homeContent.givingUses.map((use) => (
               <div className="giving-use" key={use.title}>
                 <p className="giving-use__percent">{use.percent}</p>
+                <span
+                  aria-hidden="true"
+                  className="giving-use__bar"
+                  style={{ "--share": use.percent } as CSSProperties}
+                />
                 <h3>{use.title}</h3>
                 <p>{use.description}</p>
               </div>
@@ -180,7 +167,7 @@ function HomePage() {
 
           <div className="home-hero__actions">
             <Button asChild className="site-button" variant="default">
-              <Link to="/give">Give today</Link>
+              <Link to="/donate">Donate today</Link>
             </Button>
           </div>
         </div>

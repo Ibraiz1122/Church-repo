@@ -10,17 +10,24 @@ export const site = {
     { label: "Ministries", to: "/ministries" },
     { label: "Contact", to: "/contact" },
   ] as const,
-  pageLinks: [
-    { label: "Home", to: "/" },
-    { label: "About", to: "/about" },
-    { label: "Ministries", to: "/ministries" },
-    { label: "Give", to: "/give" },
-    { label: "Contact", to: "/contact" },
-  ] as const,
-  scriptureLine: "Give, and it shall be given unto you.",
-  scriptureCitation: "Luke 6:38",
-  donationNote: "Every gift is handled with care and used for the work of this church.",
-  footerPolicy: ["Privacy Policy", "Terms"] as const,
+  footer: {
+    welcome:
+      "A small, hopeful church in Austin. Come as you are; there is always room at the table for you.",
+    visitTitle: "There is a seat saved for you this Sunday.",
+    visitButton: "Plan your visit",
+    giveTitle: "Partner with us in grace and outreach.",
+    giveButton: "Donate Online",
+    gatheringsTitle: "Gatherings & Location",
+    exploreTitle: "Explore",
+    // Shown in the footer; Saturday's breakfast stays on the home page and contact page.
+    gatheringDays: ["Sunday", "Wednesday"] as const,
+    exploreLinks: [
+      { label: "About", to: "/about" },
+      { label: "Gatherings", to: "/", hash: "gatherings" },
+      { label: "Ministries", to: "/ministries" },
+      { label: "Contact", to: "/contact" },
+    ] as const,
+  },
   socialLinks: [
     { label: "Instagram", href: "#" },
     { label: "Facebook", href: "#" },
@@ -40,12 +47,23 @@ export const homeContent = {
   ministriesTitle: "Care made practical.",
   ministriesIntro: "A little of what we do together, and a place for you in it.",
   givingTitle: "Your gift makes room for hope.",
-  givingIntro:
-    "Small, faithful gifts help keep the doors open and care moving outward.",
+  givingIntro: "Small, faithful gifts help keep the doors open and care moving outward.",
   givingUses: [
-    { percent: "45%", title: "Care nearby", description: "Food, support, and practical help for neighbours." },
-    { percent: "30%", title: "A place to gather", description: "Worship, welcome, and the upkeep of our shared home." },
-    { percent: "25%", title: "Hope beyond us", description: "Local partnerships and mission work beyond our walls." },
+    {
+      percent: "45%",
+      title: "Care nearby",
+      description: "Food, support, and practical help for neighbours.",
+    },
+    {
+      percent: "30%",
+      title: "A place to gather",
+      description: "Worship, welcome, and the upkeep of our shared home.",
+    },
+    {
+      percent: "25%",
+      title: "Hope beyond us",
+      description: "Local partnerships and mission work beyond our walls.",
+    },
   ],
   eventsTitle: "Coming together soon.",
   quote: "“Come to me, all who are weary and carrying heavy burdens, and I will give you rest.”",
@@ -59,9 +77,21 @@ export const serviceTimes = [
 ] as const;
 
 export const upcomingEvents = [
-  { date: "Jan 10, 2027", title: "A table for everyone", description: "Share a warm meal and good company after worship." },
-  { date: "Jan 17, 2027", title: "Neighbourhood pantry", description: "Help prepare food parcels for families nearby." },
-  { date: "Jan 24, 2027", title: "Quiet morning", description: "A little time for reflection, tea, and conversation." },
+  {
+    date: "Jan 10, 2027",
+    title: "A table for everyone",
+    description: "Share a warm meal and good company after worship.",
+  },
+  {
+    date: "Jan 17, 2027",
+    title: "Neighbourhood pantry",
+    description: "Help prepare food parcels for families nearby.",
+  },
+  {
+    date: "Jan 24, 2027",
+    title: "Quiet morning",
+    description: "A little time for reflection, tea, and conversation.",
+  },
 ] as const;
 
 export const ministries: ReadonlyArray<{
@@ -137,10 +167,22 @@ export const aboutContent = {
   ],
   beliefsTitle: "What we try to hold close.",
   beliefs: [
-    { title: "Grace comes first", body: "We believe every person is worthy of welcome, before they have anything to prove or explain." },
-    { title: "Faith is lived together", body: "Prayer matters, and so does a meal shared, a hard truth heard, or a neighbour helped." },
-    { title: "Questions belong here", body: "We make room for doubt and discovery. Faith can grow at its own pace." },
-    { title: "Care should be practical", body: "Love takes shape in the everyday things we do for one another and for our wider community." },
+    {
+      title: "Grace comes first",
+      body: "We believe every person is worthy of welcome, before they have anything to prove or explain.",
+    },
+    {
+      title: "Faith is lived together",
+      body: "Prayer matters, and so does a meal shared, a hard truth heard, or a neighbour helped.",
+    },
+    {
+      title: "Questions belong here",
+      body: "We make room for doubt and discovery. Faith can grow at its own pace.",
+    },
+    {
+      title: "Care should be practical",
+      body: "Love takes shape in the everyday things we do for one another and for our wider community.",
+    },
   ],
   leadersTitle: "People who help hold the door open.",
   leadersIntro: "Our leaders are fellow travellers, here to listen, serve, and walk alongside.",
@@ -148,17 +190,31 @@ export const aboutContent = {
 };
 
 export const leaders = [
-  { name: "Daniel Mercer", role: "Pastor", imageLabel: "Portrait placeholder: Pastor Daniel Mercer" },
-  { name: "Miriam Hale", role: "Community care", imageLabel: "Portrait placeholder: Miriam Hale" },
-  { name: "Samuel Rahim", role: "Worship and prayer", imageLabel: "Portrait placeholder: Samuel Rahim" },
+  {
+    id: "daniel",
+    name: "Daniel Mercer",
+    role: "Pastor",
+    imageLabel: "Portrait: Pastor Daniel Mercer",
+  },
+  {
+    id: "miriam",
+    name: "Miriam Hale",
+    role: "Community care",
+    imageLabel: "Portrait: Miriam Hale",
+  },
+  {
+    id: "samuel",
+    name: "Samuel Rahim",
+    role: "Worship and prayer",
+    imageLabel: "Portrait: Samuel Rahim",
+  },
 ] as const;
 
 export const givingContent = {
-  eyebrow: "A generous life, at your pace",
-  title: "Give with a willing heart.",
+  eyebrow: "Give with a willing heart",
+  title: "Make a donation.",
   introduction:
-    "Your gift helps us worship, care for neighbours, and keep a welcoming place open. Give once or choose a monthly gift.",
-  amounts: [500, 1000, 2500, 5000, 10000] as const,
+    "Your donation helps us worship, care for neighbours, and keep a welcoming place open. Give once, or set up a monthly transfer from your bank.",
   funds: [
     { id: "general", label: "General fund" },
     { id: "charity", label: "Charity" },
@@ -166,27 +222,92 @@ export const givingContent = {
     { id: "youth", label: "Youth" },
     { id: "restoration", label: "Restoration" },
   ] as const,
-  dedicationLabel: "In memory or in honour of",
-  nameLabel: "Your name",
-  emailLabel: "Email for your receipt",
-  trustNote:
-    "This is a demonstration form. No payment is collected and no personal details are sent.",
+  trustNote: "Every gift is received with gratitude and used with care.",
+  impactTitle: "Where your gift goes",
+  assurances: [
+    {
+      id: "bank",
+      title: "Bank to bank",
+      text: "Your gift goes straight from your bank to ours. We never see your card or login.",
+    },
+    {
+      id: "receipt",
+      title: "A receipt for every gift",
+      text: "Email us after you give and we will send a receipt for your records.",
+    },
+    {
+      id: "care",
+      title: "Used with care",
+      text: "Every dollar supports worship, our neighbours, and mission beyond our walls.",
+    },
+  ] as const,
+  steps: [
+    { title: "Add a payee", text: "Open your bank's app and start a new transfer." },
+    {
+      title: "Enter the details",
+      text: "Paste the account and routing numbers, then your amount.",
+    },
+    { title: "Add a memo", text: "Write \u201cDonation\u201d and the fund, if you like." },
+  ] as const,
+  otherWaysTitle: "Other ways to give",
+  otherWays: [
+    {
+      id: "person",
+      title: "In person",
+      text: "Bring your gift to Sunday worship at 10:00 am. The offering is shared during the service.",
+    },
+    {
+      id: "check",
+      title: "By check",
+      text: "Make checks payable to Church of Innocent Sinners and hand them in on Sunday, or ask us for our mailing address.",
+    },
+    {
+      id: "talk",
+      title: "Questions?",
+      text: "We are happy to help you give, or to talk about a larger or regular gift.",
+    },
+  ] as const,
   prayerTitle: "A quiet prayer of thanks",
   prayer:
     "God of every good gift, receive what we offer with gratitude. Let it become welcome, care, and hope for someone who needs it. Amen.",
   faqTitle: "A few things you may be wondering",
   faqs: [
-    { question: "Will I receive a receipt?", answer: "In a live giving service, a receipt would be sent to the email address you provide. This sample form does not collect or store your details." },
-    { question: "Can I change a monthly gift?", answer: "A future payment service would let you update or stop a monthly gift. No recurring payment is created from this demonstration." },
-    { question: "Can I give by bank transfer?", answer: "Please contact the church for bank transfer details. We have not published account information on this sample site." },
+    {
+      question: "Will I receive a receipt?",
+      answer:
+        "Yes. After your transfer, email us your name and the amount, and we will send you a receipt. A summary of your giving is sent each January.",
+    },
+    {
+      question: "Can I give every month?",
+      answer:
+        "Yes. Set up a recurring transfer in your bank's app using the details above. You can change or stop it there at any time.",
+    },
+    {
+      question: "Is there a fee?",
+      answer:
+        "Most US banks do not charge for standard transfers (ACH) or Zelle. Wire transfers usually carry a fee, so please check with your bank.",
+    },
   ],
+} satisfies { funds: ReadonlyArray<{ id: FundId; label: string }> } & Record<string, unknown>;
+
+/**
+ * Where donations are sent. The Donate page shows these to visitors.
+ * Paste the church's account and routing numbers between the quotes below.
+ * While either is empty, the page asks visitors to contact the church instead.
+ */
+export const bankDetails = {
+  bankName: "Bank of America",
+  /** The name exactly as it appears on the bank account. */
+  accountName: "Church of Innocent Sinners",
+  accountNumber: "0021476-05391",
+  /** The ACH / direct-deposit routing number (wire transfers use a different one). */
+  routingNumber: "121000358",
 };
 
 export const contactContent = {
   eyebrow: "We would be glad to hear from you",
   title: "There is always time to talk.",
-  introduction:
-    "Ask a question, plan a visit, or simply say hello. We will meet you with care.",
+  introduction: "Ask a question, plan a visit, or simply say hello. We will meet you with care.",
   formTitle: "Send us a message",
   nameLabel: "Your name",
   emailLabel: "Email address",
@@ -201,8 +322,6 @@ export const contactContent = {
   email: "hello@innocentsinners.example",
   officeHoursLabel: "Office hours",
   officeHours: "Monday–Friday, 9:00 am–4:00 pm",
-  mapImageLabel: "Map placeholder: Austin, Texas",
-  mapAlt: "Placeholder map for the church's sample Austin location",
 };
 
 export const serviceSummary = {

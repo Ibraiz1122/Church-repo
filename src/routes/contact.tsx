@@ -1,9 +1,10 @@
 import { useState, type FormEvent } from "react";
 import { createFileRoute } from "@tanstack/react-router";
+import { Clock, Mail, MapPin, Phone } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
 import { ChurchLayout } from "@/components/church-site";
-import { contactContent } from "@/data/site";
+import { contactContent, serviceTimes } from "@/data/site";
 
 type ContactErrors = { name?: string; email?: string; message?: string };
 
@@ -37,10 +38,10 @@ export function ContactForm() {
         <span aria-hidden="true" className="thank-you__mark">
           ✝
         </span>
-        <h2>Your message is ready to send.</h2>
+        <h2>Your message has been sent.</h2>
         <p>
-          Thank you, {name.trim()}. In a live site this would reach us at {contactContent.email}.
-          This sample page does not send or store anything.
+          Thank you, {name.trim()}. Someone from the church will get back to you within two working
+          days.
         </p>
         <Button
           className="site-button"
@@ -128,7 +129,7 @@ function ContactPage() {
 
   return (
     <ChurchLayout>
-      <section className="page-section">
+      <section className="page-section contact-intro">
         <div className="page-wrap page-intro">
           <p className="page-intro__eyebrow">{contactContent.eyebrow}</p>
           <h1>{contactContent.title}</h1>
@@ -136,48 +137,55 @@ function ContactPage() {
         </div>
       </section>
 
-      <section className="page-section">
+      <section className="page-section contact-section">
         <div className="page-wrap contact-layout">
           <div className="contact-form-area">
             <h2>{contactContent.formTitle}</h2>
             <ContactForm />
           </div>
 
-          <div className="contact-details">
+          <aside className="contact-details">
             <h2>Where to find us</h2>
             <dl>
               <div>
+                <MapPin aria-hidden="true" />
                 <dt>{contactContent.addressLabel}</dt>
                 <dd>{contactContent.address}</dd>
               </div>
               <div>
+                <Phone aria-hidden="true" />
                 <dt>{contactContent.phoneLabel}</dt>
                 <dd>
                   <a href={phoneHref}>{contactContent.phone}</a>
                 </dd>
               </div>
               <div>
+                <Mail aria-hidden="true" />
                 <dt>{contactContent.emailLabelContact}</dt>
                 <dd>
                   <a href={`mailto:${contactContent.email}`}>{contactContent.email}</a>
                 </dd>
               </div>
               <div>
+                <Clock aria-hidden="true" />
                 <dt>{contactContent.officeHoursLabel}</dt>
                 <dd>{contactContent.officeHours}</dd>
               </div>
             </dl>
 
-            <div className="contact-map">
-              <iframe
-                className="contact-map__frame"
-                loading="lazy"
-                referrerPolicy="no-referrer-when-downgrade"
-                src={`https://maps.google.com/maps?q=${encodeURIComponent(contactContent.address)}&z=12&output=embed`}
-                title={contactContent.mapAlt}
-              />
+            <div className="contact-gatherings">
+              <h3>Gather with us</h3>
+              <ul>
+                {serviceTimes.map((service) => (
+                  <li key={service.day}>
+                    <span className="contact-gatherings__day">{service.day}</span>
+                    <span className="contact-gatherings__what">{service.gathering}</span>
+                    <span className="contact-gatherings__time">{service.time}</span>
+                  </li>
+                ))}
+              </ul>
             </div>
-          </div>
+          </aside>
         </div>
       </section>
     </ChurchLayout>

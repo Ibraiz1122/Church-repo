@@ -18,8 +18,7 @@ export const Route = createFileRoute("/about")({
       { property: "og:title", content: "About | Church of Innocent Sinners" },
       {
         property: "og:description",
-        content:
-          "A small, hopeful community where grace is not something you have to earn.",
+        content: "A small, hopeful community where grace is not something you have to earn.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -89,11 +88,12 @@ function AboutPage() {
             {leaders.map((leader) => (
               <article className="leader-card" key={leader.name}>
                 <ImagePlaceholder
-                  alt={`Placeholder for a portrait of ${leader.name}, ${leader.role}`}
+                  alt={`Portrait of ${leader.name}, ${leader.role}`}
                   className="leader-card__image"
                   label={leader.imageLabel}
                   ratio="1:1"
                   shape="arch"
+                  src={churchImages.leaders[leader.id]}
                 />
                 <h3>{leader.name}</h3>
                 <p>{leader.role}</p>
